@@ -3,12 +3,8 @@
  */
 
 (function () {
-	const electron = window.require
-		? window.require("electron")
-		: require("electron");
-	const fs = window.require ? window.require("fs") : require("fs");
-	const path = window.require ? window.require("path") : require("path");
-	const { ipcRenderer } = electron;
+	const { ipcRenderer, fs, path } = window.electron;
+	const localesDir = ipcRenderer.sendSync("get-locales-path-sync");
 	// settingsManager est chargé globalement via <script> dans index.html
 	const settingsManager = window.settingsManager;
 
@@ -41,10 +37,8 @@
 		 */
 		loadTranslations() {
 			try {
-				// Calculer le chemin relatif depuis le fichier HTML
 				const translationsPath = path.join(
-					__dirname,
-					"../../locales",
+					localesDir,
 					`${this.currentLocale}.json`,
 				);
 				const data = fs.readFileSync(translationsPath, "utf8");

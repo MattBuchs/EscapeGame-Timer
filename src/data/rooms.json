@@ -12,5 +12,19 @@
     "ambient_volume": 0.47,
     "isPreferenceTimer": false,
     "phrases": []
+  },
+  {
+    "id": "btn-room_2",
+    "name": "TEST",
+    "end_timer_sound": "The Countdown Clock.mp3",
+    "notification_sound": null,
+    "ambient_sound": null,
+    "hours": 0,
+    "minutes": 1,
+    "end_timer_volume": 0.5,
+    "notification_volume": 0.5,
+    "ambient_volume": 0.2,
+    "isPreferenceTimer": true,
+    "phrases": []
   }
 ]

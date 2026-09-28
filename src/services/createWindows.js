@@ -1,6 +1,7 @@
 const { BrowserWindow, screen, app } = require("electron");
 const path = require("path");
 const icon = path.join(__dirname, "../../public/img/AngelsGame.ico");
+const preload = path.join(__dirname, "preload.js");
 
 const isDev = !app.isPackaged;
 
@@ -17,8 +18,10 @@ function createWindows() {
 		icon,
 		webPreferences: {
 			devTools: isDev,
-			nodeIntegration: true,
-			contextIsolation: false,
+			preload,
+			nodeIntegration: false,
+			contextIsolation: true,
+			sandbox: false,
 		},
 	});
 	mainWindow.setMenuBarVisibility(false);
@@ -40,8 +43,10 @@ function createWindows() {
 				fullscreen: true,
 				webPreferences: {
 					devTools: isDev,
-					nodeIntegration: true,
-					contextIsolation: false,
+					preload,
+					nodeIntegration: false,
+					contextIsolation: true,
+					sandbox: false,
 				},
 			});
 			secondWindow.setMenuBarVisibility(false);
@@ -82,8 +87,10 @@ function createWindowsIf1Screen() {
 		icon,
 		webPreferences: {
 			devTools: isDev,
-			nodeIntegration: true,
-			contextIsolation: false,
+			preload,
+			nodeIntegration: false,
+			contextIsolation: true,
+			sandbox: false,
 		},
 	});
 
@@ -96,8 +103,10 @@ function createWindowsIf1Screen() {
 		icon,
 		webPreferences: {
 			devTools: isDev,
-			nodeIntegration: true,
-			contextIsolation: false,
+			preload,
+			nodeIntegration: false,
+			contextIsolation: true,
+			sandbox: false,
 		},
 	});
 

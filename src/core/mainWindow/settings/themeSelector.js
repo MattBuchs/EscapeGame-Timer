@@ -3,7 +3,7 @@
  * Gère le changement de thème de l'application
  */
 
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
 import { notification } from "../UI/notification.js";
 
 const THEMES = {

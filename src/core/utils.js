@@ -1,8 +1,10 @@
-const fs = require("fs");
-const path = require("path");
+const { fs } = window.electron;
 
 const utils = {
-	filePath: path.join(__dirname, "../../data/rooms.json"),
+	filePath: window.electron.ipcRenderer.sendSync(
+		"get-data-path-sync",
+		"rooms.json",
+	),
 	_dataloaded: null,
 
 	displayTimer(timer, hours, minutes, isPreferenceTimer, timer2) {
@@ -60,7 +62,12 @@ const utils = {
 			}
 
 			const listElement = document.querySelector(directory.listId);
-			const soundFiles = fs.readdirSync(directory.path);
+			let soundFiles = [];
+			try {
+				soundFiles = fs.readdirSync(directory.path);
+			} catch (error) {
+				soundFiles = [];
+			}
 
 			soundFiles.forEach((fileName) => {
 				const option = document.createElement("option");
@@ -113,20 +120,24 @@ const utils = {
 		// Garder la source en mémoire synchronisée pour éviter d'attendre un rechargement manuel
 		utils._dataloaded = data;
 
-		fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf8", (err) => {
-			if (err) {
-				console.error(
-					"Erreur lors de l'écriture des données dans le fichier :",
-					err,
-				);
-				return;
-			}
+		try {
+			fs.writeFileSync(
+				utils.filePath,
+				JSON.stringify(data, null, 2),
+				"utf8",
+			);
+		} catch (err) {
+			console.error(
+				"Erreur lors de l'écriture des données dans le fichier :",
+				err,
+			);
+			return;
+		}
 
-			// Notifier tous les modules UI qu'une donnée room a changé
-			if (typeof window !== "undefined") {
-				window.dispatchEvent(new Event("rooms-data-updated"));
-			}
-		});
+		// Notifier tous les modules UI qu'une donnée room a changé
+		if (typeof window !== "undefined") {
+			window.dispatchEvent(new Event("rooms-data-updated"));
+		}
 	},
 
 	showLoadingIndicator() {

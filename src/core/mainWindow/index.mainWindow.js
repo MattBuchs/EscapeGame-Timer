@@ -1,3 +1,4 @@
+import dataValidator from "../../services/dataValidator.js";
 import utils from "../utils.js";
 import manageNavbarObj from "./UI/manageNavbar.js";
 import manageTabsObj from "./UI/manageTabs.js";
@@ -91,7 +92,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	// Initialiser le licenseManager
 	const licenseManager = window.licenseManager;
-	const dataValidator = require("../../services/dataValidator");
 
 	if (licenseManager) {
 		licenseManager.init().then(() => {

@@ -1,7 +1,15 @@
 const { ipcMain, dialog } = require("electron");
 const fs = require("fs");
 const path = require("path");
-const { getPublicPath, getDataPath, pathToFileUrl } = require("./paths");
+const {
+	getPublicPath,
+	getDataPath,
+	getLocalesPath,
+	getUserSoundsPath,
+	getUserAssetsPath,
+	pathToFileUrl,
+} = require("./paths");
+const config = require("../config");
 
 function setupIPCFunctions(windows) {
 	// Expose resource paths for renderer processes
@@ -15,6 +23,40 @@ function setupIPCFunctions(windows) {
 
 	ipcMain.handle("get-data-path", (_, ...segments) => {
 		return getDataPath(...segments);
+	});
+
+	ipcMain.on("get-data-path-sync", (event, ...segments) => {
+		event.returnValue = getDataPath(...segments);
+	});
+
+	ipcMain.handle("get-locales-path", (_, ...segments) => {
+		return getLocalesPath(...segments);
+	});
+
+	ipcMain.on("get-locales-path-sync", (event, ...segments) => {
+		event.returnValue = getLocalesPath(...segments);
+	});
+
+	ipcMain.handle("get-user-sounds-path", (_, ...segments) => {
+		return getUserSoundsPath(...segments);
+	});
+
+	ipcMain.handle("get-app-config", () => {
+		return {
+			API_URL: config.API_URL,
+			LICENSE_SECRET: config.LICENSE_SECRET,
+			APP_VERSION: config.APP_VERSION,
+			APP_NAME: config.APP_NAME,
+		};
+	});
+
+	ipcMain.on("get-app-config-sync", (event) => {
+		event.returnValue = {
+			API_URL: config.API_URL,
+			LICENSE_SECRET: config.LICENSE_SECRET,
+			APP_VERSION: config.APP_VERSION,
+			APP_NAME: config.APP_NAME,
+		};
 	});
 
 	ipcMain.handle("get-current-theme", () => {
@@ -191,6 +233,99 @@ function setupIPCFunctions(windows) {
 			console.error("Error loading logo settings:", error);
 		}
 		return { hideSecondWindowLogo: false, customLogoPath: null };
+	});
+
+	// --- Sounds: merge bundled (read-only) and user-imported (writable) files ---
+
+	function listFolderSafe(folderPath) {
+		try {
+			return fs.readdirSync(folderPath);
+		} catch (error) {
+			return [];
+		}
+	}
+
+	ipcMain.handle("list-sound-files", (_, category) => {
+		const bundled = listFolderSafe(getPublicPath("sounds", category)).map(
+			(name) => ({ name, source: "bundled" }),
+		);
+		const user = listFolderSafe(getUserSoundsPath(category)).map(
+			(name) => ({ name, source: "user" }),
+		);
+		return [...bundled, ...user];
+	});
+
+	ipcMain.handle("resolve-sound-url", (_, category, fileName) => {
+		if (!fileName) return null;
+
+		const userFile = path.join(getUserSoundsPath(category), fileName);
+		if (fs.existsSync(userFile)) {
+			return pathToFileUrl(userFile);
+		}
+
+		const bundledFile = path.join(
+			getPublicPath("sounds", category),
+			fileName,
+		);
+		if (fs.existsSync(bundledFile)) {
+			return pathToFileUrl(bundledFile);
+		}
+
+		return null;
+	});
+
+	ipcMain.handle(
+		"save-sound-file",
+		(_, { sourcePath, category, fileName }) => {
+			const destDir = getUserSoundsPath(category);
+			fs.mkdirSync(destDir, { recursive: true });
+			const destPath = path.join(destDir, fileName);
+
+			if (fs.existsSync(destPath)) {
+				return { success: false, reason: "exists" };
+			}
+
+			fs.copyFileSync(sourcePath, destPath);
+			return { success: true, path: destPath };
+		},
+	);
+
+	ipcMain.handle("delete-user-sound", (_, { category, fileName }) => {
+		const filePath = path.join(getUserSoundsPath(category), fileName);
+		if (!fs.existsSync(filePath)) {
+			return false;
+		}
+
+		fs.unlinkSync(filePath);
+		return true;
+	});
+
+	// --- Custom logo (user asset, never written into the install directory) ---
+
+	ipcMain.handle("save-custom-logo", (_, sourcePath) => {
+		const destDir = getUserAssetsPath();
+		fs.mkdirSync(destDir, { recursive: true });
+		const destPath = path.join(
+			destDir,
+			`custom-logo${path.extname(sourcePath)}`,
+		);
+
+		fs.copyFileSync(sourcePath, destPath);
+		return destPath;
+	});
+
+	ipcMain.handle("delete-custom-logo", (_, logoPath) => {
+		const assetsDir = getUserAssetsPath();
+		if (!logoPath || !logoPath.startsWith(assetsDir)) {
+			return false;
+		}
+
+		if (!fs.existsSync(logoPath)) {
+			return false;
+		}
+
+		fs.unlinkSync(logoPath);
+		return true;
 	});
 }
 

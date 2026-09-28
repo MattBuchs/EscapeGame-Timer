@@ -3,8 +3,8 @@
  * Vérifie si une nouvelle version de l'application est disponible
  */
 
-const { ipcRenderer } = require("electron");
-const config = require("../../config.js");
+const { ipcRenderer } = window.electron;
+const config = window.electron.ipcRenderer.sendSync("get-app-config-sync");
 
 class VersionChecker {
 	constructor() {
@@ -208,5 +208,3 @@ if (document.readyState === "loading") {
 } else {
 	versionChecker.init();
 }
-
-module.exports = versionChecker;

@@ -1,9 +1,9 @@
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
+import dataValidator from "../../../services/dataValidator.js";
 import { dataloaded, listSounds, writeFile } from "../../utils.js";
 import { notification } from "../UI/notification.js";
 import { loadRoomsInSettings } from "./deleteRooms.js";
 import roomsObj from "./rooms.js";
-const dataValidator = require("../../services/dataValidator");
 
 const addRoomObj = {
 	isOptionCreatedInAddRoom: false,
@@ -39,12 +39,19 @@ const addRoomObj = {
 			console.error("Elements for addRooms not found");
 			return;
 		}
-		// Initialize sound directories with proper paths
+		// Initialize sound directories with proper paths (bundled + user-imported)
 		this.soundDirectories = [
 			{
 				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"end_timer",
+				),
+				listId: "#end-timer_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"end_timer",
 				),
 				listId: "#end-timer_sound-list",
@@ -59,8 +66,22 @@ const addRoomObj = {
 			},
 			{
 				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
+					"ambient",
+				),
+				listId: "#ambient_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"notification",
+				),
+				listId: "#notification_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"notification",
 				),
 				listId: "#notification_sound-list",

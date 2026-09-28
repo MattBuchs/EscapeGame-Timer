@@ -1,4 +1,4 @@
-const { shell } = require("electron");
+const { ipcRenderer } = window.electron;
 
 const btnOpenEmail = document.querySelector("#btn-open-email");
 const btnOpenWebsite = document.querySelector("#btn-open-website");
@@ -37,7 +37,10 @@ const contactObj = {
 
 		// Ouvrir site web
 		btnOpenWebsite?.addEventListener("click", () => {
-			shell.openExternal("https://www.matt-buchs.me/contact");
+			ipcRenderer.send(
+				"open-external-url",
+				"https://www.matt-buchs.me/contact",
+			);
 		});
 
 		// Me contacter (ouvre dans le navigateur)

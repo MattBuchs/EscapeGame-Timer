@@ -1,4 +1,4 @@
-const path = require("path");
+const { ipcRenderer } = window.electron;
 import { notification } from "../UI/notification.js";
 import { sounds } from "./loadInput.js";
 
@@ -120,7 +120,7 @@ const manageSoundObj = {
 		this.btnAmbientSound.classList.remove("hidden");
 	},
 
-	startSound(audioName, soundList, btnStopMusic, btnListenMusic) {
+	async startSound(audioName, soundList, btnStopMusic, btnListenMusic) {
 		const audio = this[audioName];
 
 		if (audio) {
@@ -134,12 +134,17 @@ const manageSoundObj = {
 			return notification("Veuillez sélectionner un son.", "error");
 		}
 
-		const soundPath = path.join(
-			__dirname,
-			`../../../public/sounds/${audioName}/${soundValue}`,
+		const soundUrl = await ipcRenderer.invoke(
+			"resolve-sound-url",
+			audioName,
+			soundValue,
 		);
 
-		this[audioName] = new Audio(soundPath);
+		if (!soundUrl) {
+			return notification("Impossible de trouver ce son.", "error");
+		}
+
+		this[audioName] = new Audio(soundUrl);
 		const newAudio = this[audioName];
 		newAudio.play();
 

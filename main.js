@@ -19,6 +19,10 @@ const {
 	createWindowsIf1Screen,
 } = require("./src/services/createWindows");
 const setupIPCFunctions = require("./src/services/ipcFunctions");
+const {
+	ensureUserDataInitialized,
+	ensureUserFoldersExist,
+} = require("./src/services/paths");
 // const AutoUpdater = require("./src/services/autoUpdater");
 
 let windows = [];
@@ -45,6 +49,7 @@ const createAppWindows = () => {
 
 		windows[0].on("closed", () => {
 			windows.slice(1).forEach((win) => win.close());
+			windows = [];
 		});
 
 		// Auto-updater désactivé pour distribution locale
@@ -62,6 +67,9 @@ const createAppWindows = () => {
 };
 
 app.whenReady().then(() => {
+	ensureUserDataInitialized();
+	ensureUserFoldersExist();
+
 	createAppWindows();
 
 	app.on("activate", () => {

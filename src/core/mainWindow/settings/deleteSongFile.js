@@ -1,161 +1,128 @@
-const fs = require("fs");
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
 import { dataloaded, writeFile } from "../../utils.js";
 import { notification } from "../UI/notification.js";
 
 const selectDeleteSong = document.querySelector("#delete-song");
 const btnDeleteSong = document.querySelector("#validate-delete_song");
 
+const CATEGORIES = ["end_timer", "notification", "ambient"];
+
 const deleteSongFileObj = {
-    alarmSoundsFolder: null,
-    ambientSoundsFolder: null,
-    notificationSoundsFolder: null,
+	async init() {
+		await this.loadSong();
+		btnDeleteSong.addEventListener("click", this.getSoundName.bind(this));
+	},
 
-    async init() {
-        // Get proper paths from main process
-        this.alarmSoundsFolder = await ipcRenderer.invoke(
-            "get-public-path",
-            "sounds",
-            "end_timer"
-        );
-        this.ambientSoundsFolder = await ipcRenderer.invoke(
-            "get-public-path",
-            "sounds",
-            "ambient"
-        );
-        this.notificationSoundsFolder = await ipcRenderer.invoke(
-            "get-public-path",
-            "sounds",
-            "notification"
-        );
+	async loadSong() {
+		// Seuls les sons importés par l'utilisateur peuvent être supprimés
+		// (les sons livrés avec l'application sont en lecture seule).
+		const [alarmSounds, notificationSounds, ambientSounds] =
+			await Promise.all(
+				CATEGORIES.map((category) => this.getUserSounds(category)),
+			);
 
-        await this.loadSong();
-        btnDeleteSong.addEventListener("click", this.getSoundName.bind(this));
-    },
+		const arr = [
+			{
+				sounds: alarmSounds,
+				label: "Son pour l'alarme",
+			},
+			{
+				sounds: notificationSounds,
+				label: "Son pour la notification",
+			},
+			{
+				sounds: ambientSounds,
+				label: "Son ambiant",
+			},
+		];
 
-    async loadSong() {
-        const alarmSounds = await this.getFilesInFolder(this.alarmSoundsFolder);
-        const notificationSounds = await this.getFilesInFolder(
-            this.notificationSoundsFolder
-        );
-        const ambientSounds = await this.getFilesInFolder(
-            this.ambientSoundsFolder
-        );
+		if (selectDeleteSong.options.length > 1) {
+			const optgroups = selectDeleteSong.querySelectorAll("optgroup");
 
-        const arr = [
-            {
-                sounds: alarmSounds,
-                label: "Son pour l'alarme",
-            },
-            {
-                sounds: notificationSounds,
-                label: "Son pour la notification",
-            },
-            {
-                sounds: ambientSounds,
-                label: "Son ambiant",
-            },
-        ];
+			optgroups.forEach((el) => selectDeleteSong.removeChild(el));
+		}
 
-        if (selectDeleteSong.options.length > 1) {
-            const optgroups = selectDeleteSong.querySelectorAll("optgroup");
+		arr.forEach((obj, index) => {
+			this.createOptions(obj.sounds, obj.label, index);
+		});
+	},
 
-            optgroups.forEach((el) => selectDeleteSong.removeChild(el));
-        }
+	async getUserSounds(category) {
+		const files = await ipcRenderer.invoke("list-sound-files", category);
+		return files
+			.filter((file) => file.source === "user")
+			.map((file) => file.name);
+	},
 
-        arr.forEach((obj, index) => {
-            this.createOptions(obj.sounds, obj.label, index);
-        });
-    },
+	createOptions(sounds, label, indexArr) {
+		const optgroup = document.createElement("optgroup");
+		optgroup.label = label;
 
-    // Fonction pour récupérer les noms de fichiers dans un dossier
-    getFilesInFolder(folderPath) {
-        return new Promise((resolve, reject) => {
-            fs.readdir(folderPath, (err, files) => {
-                if (err) {
-                    reject(err);
-                } else {
-                    resolve(files);
-                }
-            });
-        });
-    },
+		sounds.forEach((sound, index) => {
+			const option = document.createElement("option");
+			option.value = indexArr + "-" + index;
+			option.textContent = sound;
 
-    createOptions(sounds, label, indexArr) {
-        const optgroup = document.createElement("optgroup");
-        optgroup.label = label;
+			optgroup.appendChild(option);
+		});
 
-        sounds.forEach((sound, index) => {
-            const option = document.createElement("option");
-            option.value = indexArr + "-" + index;
-            option.textContent = sound;
+		selectDeleteSong.appendChild(optgroup);
+	},
 
-            optgroup.appendChild(option);
-        });
+	async getSoundName() {
+		const selectedValue = selectDeleteSong.value;
 
-        selectDeleteSong.appendChild(optgroup);
-    },
+		if (selectedValue === "") return;
 
-    async getSoundName() {
-        const selectedValue = selectDeleteSong.value;
+		const indexGroup = Number(selectedValue.split("-")[0]);
+		const indexValue = selectedValue.split("-")[1];
 
-        if (selectedValue === "") return;
+		const category = CATEGORIES[indexGroup];
+		const soundNames = await this.getUserSounds(category);
+		const soundName = soundNames[indexValue];
 
-        const indexGroup = selectedValue.split("-")[0];
-        const indexValue = selectedValue.split("-")[1];
+		if (!soundName) return;
 
-        let filePathSound;
-        let nameSounds;
-        if (Number(indexGroup) === 0) {
-            filePathSound = this.alarmSoundsFolder;
-            nameSounds = await this.getFilesInFolder(this.alarmSoundsFolder);
-        } else if (Number(indexGroup) === 1) {
-            filePathSound = this.notificationSoundsFolder;
-            nameSounds = await this.getFilesInFolder(
-                this.notificationSoundsFolder
-            );
-        } else if (Number(indexGroup) === 2) {
-            filePathSound = this.ambientSoundsFolder;
-            nameSounds = await this.getFilesInFolder(this.ambientSoundsFolder);
-        }
+		this.checkSoundIsNotInATimer(soundName, indexGroup);
+		await this.deleteSong(category, soundName);
+	},
 
-        const soundName = nameSounds[indexValue];
+	async deleteSong(category, soundName) {
+		const deleted = await ipcRenderer.invoke("delete-user-sound", {
+			category,
+			fileName: soundName,
+		});
 
-        this.checkSoundIsNotInATimer(soundName, Number(indexGroup));
-        this.deleteSong(filePathSound, soundName);
-    },
+		if (!deleted) {
+			notification(
+				`Impossible de supprimer le son "${soundName}".`,
+				"error",
+			);
+			return;
+		}
 
-    deleteSong(filePathSound, soundName) {
-        const newfilePath = `${filePathSound}/${soundName}`;
+		await this.loadSong();
+		notification(`Le son "${soundName}" à été supprimé.`, "success");
+	},
 
-        fs.unlink(newfilePath, (err) => {
-            if (err) {
-                console.error("Erreur lors de la suppression du fichier:", err);
-                return;
-            }
-            this.loadSong();
-            notification(`Le son "${soundName}" à été supprimé.`, "success");
-        });
-    },
+	checkSoundIsNotInATimer(soundName, index) {
+		dataloaded.forEach((obj) => {
+			if (obj.end_timer_sound === soundName) {
+				obj.end_timer_sound = null;
+			}
 
-    checkSoundIsNotInATimer(soundName, index) {
-        dataloaded.forEach((obj) => {
-            if (obj.end_timer_sound === soundName) {
-                obj.end_timer_sound = null;
-            }
+			if (obj.notification_sound === soundName) {
+				obj.notification_sound = null;
+			}
 
-            if (obj.notification_sound === soundName) {
-                obj.notification_sound = null;
-            }
+			if (obj.ambient_sound === soundName) {
+				obj.ambient_sound = null;
+			}
+		});
 
-            if (obj.ambient_sound === soundName) {
-                obj.ambient_sound = null;
-            }
-        });
-
-        // Écrire dans le fichier JSON
-        writeFile(dataloaded);
-    },
+		// Écrire dans le fichier JSON
+		writeFile(dataloaded);
+	},
 };
 
 export default deleteSongFileObj;

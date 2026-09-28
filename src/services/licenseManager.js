@@ -1,25 +1,17 @@
 (function () {
-	const fs = window.require ? window.require("fs") : require("fs");
-	const path = window.require ? window.require("path") : require("path");
-	const electron = window.require
-		? window.require("electron")
-		: require("electron");
-	const { ipcRenderer } = electron;
-	const os = window.require ? window.require("os") : require("os");
-	const crypto = window.require
-		? window.require("crypto")
-		: require("crypto");
+	const fs = window.electron.fs;
+	const path = window.electron.path;
+	const { ipcRenderer } = window.electron;
+	const os = window.electron.os;
+	const crypto = window.electron.crypto;
 
 	let API_URL;
 	let LICENSE_SECRET;
 
 	try {
-		// Construire le chemin absolu vers config.js
-		const configPath = path.join(__dirname, "../../config.js");
-
-		const config = window.require
-			? window.require(configPath)
-			: require(configPath);
+		const config = window.electron.ipcRenderer.sendSync(
+			"get-app-config-sync",
+		);
 
 		API_URL = (config.API_URL || "").replace(/\/+$/, "");
 		LICENSE_SECRET =

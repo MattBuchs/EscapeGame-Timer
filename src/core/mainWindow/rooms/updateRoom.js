@@ -3,7 +3,7 @@ import { loadPhrases } from "../phrases/deletePhrases.js";
 import editPhrasesObj from "../phrases/editPhrases.js";
 import { notification } from "../UI/notification.js";
 import roomsObj from "./rooms.js";
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
 
 const btnUpdateRoom = document.querySelector("#update-timer");
 const formUpdateTimer = document.querySelector("#update-timer_value");
@@ -22,12 +22,19 @@ const updateRoomObj = {
 	soundDirectories: null,
 
 	async init() {
-		// Initialize sound directories with proper paths
+		// Initialize sound directories with proper paths (bundled + user-imported)
 		this.soundDirectories = [
 			{
 				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"end_timer",
+				),
+				listId: "#update-alarm_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"end_timer",
 				),
 				listId: "#update-alarm_sound-list",
@@ -42,8 +49,22 @@ const updateRoomObj = {
 			},
 			{
 				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
+					"ambient",
+				),
+				listId: "#update-ambient_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"notification",
+				),
+				listId: "#update-notification_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"notification",
 				),
 				listId: "#update-notification_sound-list",

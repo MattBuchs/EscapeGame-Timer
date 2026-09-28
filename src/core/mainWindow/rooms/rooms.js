@@ -1,4 +1,4 @@
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
 import utils from "../../utils.js";
 import addPhrasesObj from "../phrases/addPhrases.js";
 import utilsSettingsObj from "../settings/utilsSettings.js";
@@ -142,49 +142,47 @@ const roomsObj = {
 				: true;
 
 		if (room.end_timer_sound) {
-			if (window.getPublicUrl) {
-				window
-					.getPublicUrl("sounds", "end_timer", room.end_timer_sound)
-					.then((url) => {
-						endTimerSound.src = url;
-					});
-			} else {
-				endTimerSound.src = `../../../public/sounds/end_timer/${room.end_timer_sound}`;
-			}
+			ipcRenderer
+				.invoke("resolve-sound-url", "end_timer", room.end_timer_sound)
+				.then((url) => {
+					endTimerSound.src = url || "";
+				});
+		} else {
+			// Aucun son configuré : ne rien laisser jouer (pas de son "par défaut" resté en mémoire)
+			endTimerSound.removeAttribute("src");
+			endTimerSound.load();
 		}
 
 		if (room.notification_sound) {
-			if (window.getPublicUrl) {
-				window
-					.getPublicUrl(
-						"sounds",
-						"notification",
-						room.notification_sound,
-					)
-					.then((url) => {
-						notificationSound.src = url;
-					});
-			} else {
-				notificationSound.src = `../../../public/sounds/notification/${room.notification_sound}`;
-			}
+			ipcRenderer
+				.invoke(
+					"resolve-sound-url",
+					"notification",
+					room.notification_sound,
+				)
+				.then((url) => {
+					notificationSound.src = url || "";
+				});
 
 			if (btnNotification.disabled === true)
 				btnNotification.disabled = false;
-		} else btnNotification.disabled = true;
+		} else {
+			notificationSound.removeAttribute("src");
+			notificationSound.load();
+			btnNotification.disabled = true;
+		}
 
 		if (room.ambient_sound && canUseAmbient) {
-			if (window.getPublicUrl) {
-				window
-					.getPublicUrl("sounds", "ambient", room.ambient_sound)
-					.then((url) => {
-						ambientSound.src = url;
-					});
-			} else {
-				ambientSound.src = `../../../public/sounds/ambient/${room.ambient_sound}`;
-			}
+			ipcRenderer
+				.invoke("resolve-sound-url", "ambient", room.ambient_sound)
+				.then((url) => {
+					ambientSound.src = url || "";
+				});
 
 			if (btnAmbient.disabled === true) btnAmbient.disabled = false;
 		} else {
+			ambientSound.removeAttribute("src");
+			ambientSound.load();
 			btnAmbient.disabled = true;
 			if (!canUseAmbient) {
 				btnAmbient.title =

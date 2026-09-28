@@ -124,8 +124,8 @@ const licenseModalObj = {
 		if (purchaseLink) {
 			purchaseLink.addEventListener("click", (e) => {
 				e.preventDefault();
-				const { shell } = require("electron");
-				shell.openExternal(
+				window.electron.ipcRenderer.send(
+					"open-external-url",
 					"https://matt-buchs.me/gamemaster-os#pricing",
 				);
 			});
