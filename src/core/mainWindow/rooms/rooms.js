@@ -33,105 +33,95 @@ const roomsObj = {
 	},
 
 	loadRooms() {
-		if (containerBtnRooms.children.length > 0) {
-			const buttons = containerBtnRooms.querySelectorAll(
-				".home__container--btn",
-			);
-			buttons.forEach((room) => {
-				containerBtnRooms.removeChild(room);
-			});
-		}
+		// On reconstruit toute la grille (cartes + tuile "nouvelle salle")
+		containerBtnRooms.textContent = "";
 
 		const rooms = Array.isArray(utils.dataloaded) ? utils.dataloaded : [];
+		this.rangeValue = rooms;
 
-		if (rooms.length > 0) {
-			// Retirer l'éventuel message "aucune salle"
-			containerBtnRooms
-				.querySelectorAll(".home__container--noRoom")
-				.forEach((el) => el.remove());
+		rooms.forEach((room) => {
+			containerBtnRooms.appendChild(this.createRoomCard(room));
+		});
 
-			this.rangeValue = rooms;
+		containerBtnRooms.appendChild(this.createNewRoomTile(rooms.length === 0));
+	},
 
-			rooms.forEach((el) => {
-				const btn = document.createElement("button");
-				btn.classList.add("home__container--btn");
+	t(key, fallback) {
+		const value = window.i18n ? window.i18n.t(key) : key;
+		return typeof value === "string" && value !== key ? value : fallback;
+	},
 
-				const h3 = document.createElement("h3");
-				h3.textContent = el.name;
-				btn.appendChild(h3);
+	createRoomCard(room) {
+		const card = document.createElement("button");
+		card.type = "button";
+		card.classList.add("home__container--btn", "room-card");
 
-				const pTimer = this.createParagraphWithSpan(
-					`${el.hours > 0 ? el.hours + " h " : ""}${String(
-						el.minutes,
-					).padStart(el.hours > 0 ? 2 : 1, "0")} min`,
-					window.i18n ? window.i18n.t("home.timerLabel") : "Timer : ",
-				);
-				const pNotification = this.createParagraphWithSpan(
-					el.notification_sound,
-					window.i18n
-						? window.i18n.t("home.notificationSoundLabel")
-						: "Son notification : ",
-				);
-				const pAmbient = this.createParagraphWithSpan(
-					el.ambient_sound,
-					window.i18n
-						? window.i18n.t("home.ambientSoundLabel")
-						: "Son ambiant : ",
-				);
-				const pAlarm = this.createParagraphWithSpan(
-					el.end_timer_sound,
-					window.i18n
-						? window.i18n.t("home.endTimerSoundLabel")
-						: "Son timer : ",
-				);
+		const top = document.createElement("div");
+		top.className = "room-card__top";
+		const name = document.createElement("h3");
+		name.className = "room-card__name";
+		name.textContent = room.name;
+		top.appendChild(name);
 
-				btn.appendChild(pTimer);
-				btn.appendChild(pNotification);
-				btn.appendChild(pAmbient);
-				btn.appendChild(pAlarm);
+		const duration = document.createElement("p");
+		duration.className = "room-card__duration";
+		const h = Number(room.hours) || 0;
+		const m = Number(room.minutes) || 0;
+		duration.textContent =
+			h > 0 ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
 
-				containerBtnRooms.appendChild(btn);
+		const sounds = document.createElement("ul");
+		sounds.className = "room-card__sounds";
+		[
+			["home.endTimerSoundLabel", "Alarme", room.end_timer_sound],
+			["home.notificationSoundLabel", "Notification", room.notification_sound],
+			["home.ambientSoundLabel", "Ambiance", room.ambient_sound],
+		].forEach(([key, fallback, value]) => {
+			sounds.appendChild(
+				this.createParagraphWithSpan(
+					value,
+					this.t(key, fallback).replace(/\s*:\s*$/, ""),
+				),
+			);
+		});
 
-				const idOfRoom = el.id;
+		const cta = document.createElement("span");
+		cta.className = "room-card__cta";
+		cta.textContent = this.t("home.openRoom", "Ouvrir la salle");
 
-				btn.addEventListener("click", () => {
-					this.startRoom(el, idOfRoom);
-				});
-			});
-		} else {
-			if (containerBtnRooms.children.length > 0) return;
+		card.append(top, duration, sounds, cta);
+		card.addEventListener("click", () => this.startRoom(room, room.id));
+		return card;
+	},
 
-			const div = document.createElement("div");
-			const h3 = document.createElement("h3");
-			const p = document.createElement("p");
-			const btn = document.createElement("button");
+	createNewRoomTile(isEmpty) {
+		const tile = document.createElement("button");
+		tile.type = "button";
+		tile.className = `room-card room-card--new${isEmpty ? " home__container--noRoom" : ""}`;
 
-			div.classList.add("home__container--noRoom");
-			h3.textContent = window.i18n
-				? window.i18n.t("home.noTimer")
-				: "Il n'y a pas de timer pour le moment...";
-			p.textContent = window.i18n
-				? window.i18n.t("home.createTimerPrompt")
-				: "Si vous voulez en créer un, cliquer sur ce bouton : ";
-			btn.textContent = "+";
+		const plus = document.createElement("span");
+		plus.className = "room-card__plus";
+		plus.textContent = "+";
 
-			btn.addEventListener("click", () => {
-				const sectionAddRoom = document.querySelector(
-					"#container-add_room",
-				);
-				const btnAddRoom = document.querySelector("#btn-add_room");
+		const title = document.createElement("h3");
+		title.className = "room-card__name";
+		title.textContent = isEmpty
+			? this.t("home.noTimer", "Aucune salle pour le moment")
+			: this.t("home.newRoom", "Nouvelle salle");
 
-				sectionAddRoom.classList.add("activeContent");
-				sectionHome.classList.remove("activeContent");
-				btnAddRoom.classList.add("active");
-				btnHome.classList.remove("active");
-			});
+		const hint = document.createElement("p");
+		hint.className = "room-card__hint";
+		hint.textContent = this.t(
+			"home.newRoomHint",
+			"Créez une salle : durée, alarme, sons et indices.",
+		);
 
-			div.appendChild(h3);
-			div.appendChild(p);
-			div.appendChild(btn);
-			containerBtnRooms.appendChild(div);
-		}
+		tile.append(plus, title, hint);
+		tile.addEventListener("click", () => {
+			const btnAddRoom = document.querySelector("#btn-add_room");
+			if (btnAddRoom) btnAddRoom.click();
+		});
+		return tile;
 	},
 
 	startRoom(room, idOfRoom) {
@@ -218,6 +208,19 @@ const roomsObj = {
 		}
 
 		this.loadOption();
+
+		// En-tête de l'écran de pilotage
+		const roomTitle = document.querySelector("#room-title");
+		if (roomTitle) roomTitle.textContent = room.name;
+		const prettySound = (name) =>
+			name ? String(name).replace(/\.(mp3|wav|ogg|flac|m4a)$/i, "") : "—";
+		const notifName = document.querySelector("#sound-name-notification");
+		const ambientName = document.querySelector("#sound-name-ambient");
+		if (notifName) notifName.textContent = prettySound(room.notification_sound);
+		if (ambientName)
+			ambientName.textContent = canUseAmbient
+				? prettySound(room.ambient_sound)
+				: "PRO";
 	},
 
 	loadOption() {
@@ -245,7 +248,7 @@ const roomsObj = {
 	},
 
 	createParagraphWithSpan(textValue, textLabel) {
-		const p = document.createElement("p");
+		const p = document.createElement("li");
 		const strong = document.createElement("strong");
 		const span = document.createElement("span");
 

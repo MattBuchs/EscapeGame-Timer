@@ -10,8 +10,10 @@
 		<link rel="stylesheet" href="../css/compilation/output.css" />
 		<title>GameMaster OS</title>
 	</head>
-	<body data-theme="neon">
+	<body data-theme="neon" class="player-body">
 		<div class="timer2">
+			<div class="timer2__ambient" aria-hidden="true"></div>
+
 			<section class="timer2__logo">
 				<img
 					src="../../public/img/logo_gamemaster-og_white.png"
@@ -24,7 +26,11 @@
 					class="logo-black"
 				/>
 			</section>
+
 			<section class="timer2__middle">
+				<p class="timer2__label" data-i18n="player.elapsedLabel">
+					Temps passé dans la salle
+				</p>
 				<p id="timer-roomNegative" class="timer2__middle--initial hidden"></p>
 				<p id="timer2-room" class="timer2__middle--timer">--:--</p>
 				<div
@@ -35,7 +41,11 @@
 					<div id="timer2-progress-bar" class="timer2__progress-bar"></div>
 				</div>
 			</section>
+
 			<section class="timer2__message is-empty" aria-live="polite">
+				<span class="timer2__message-label" data-i18n="player.messageLabel"
+					>Message</span
+				>
 				<p id="message-received" class="message-received"></p>
 			</section>
 		</div>

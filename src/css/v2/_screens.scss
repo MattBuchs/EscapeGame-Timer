@@ -1,0 +1,872 @@
+// ============================================================
+// DESIGN SYSTEM v2 — écrans : accueil et pilotage d'une salle
+// ============================================================
+
+// ---------------------------------------------------------------
+// Accueil : grille de salles
+// ---------------------------------------------------------------
+#app #container-btn_rooms.home__container {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 18px;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+#app .room-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 14px;
+	min-height: 236px;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 22px 22px 18px;
+	text-align: left;
+	color: var(--text);
+	background: color-mix(in srgb, var(--surface) 86%, transparent);
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-1);
+	cursor: pointer;
+	overflow: hidden;
+	transition:
+		border-color var(--t),
+		transform var(--t),
+		box-shadow var(--t);
+
+	&::before {
+		// Liseré d'accent en haut de la carte
+		content: "";
+		position: absolute;
+		inset: 0 0 auto;
+		height: 3px;
+		background: var(--accent);
+		opacity: 0;
+		transition: opacity var(--t);
+	}
+
+	&::after {
+		display: none;
+	}
+
+	&:hover {
+		border-color: var(--accent-line);
+		transform: translateY(-2px);
+		box-shadow: var(--shadow-2);
+
+		&::before {
+			opacity: 1;
+		}
+
+		.room-card__cta {
+			color: var(--accent);
+			gap: 10px;
+		}
+	}
+
+	&__name {
+		background: none;
+		text-shadow: none;
+		box-shadow: none;
+		font-family: var(--font-display);
+		font-size: 1.15rem;
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--text);
+		margin: 0;
+		padding: 0;
+		border: 0;
+
+		&::after {
+			display: none !important;
+		}
+	}
+
+	&__duration {
+		font-family: var(--font-display);
+		font-size: 2.6rem;
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+		color: var(--text);
+	}
+
+	&__sounds {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin: 0;
+		padding: 12px 0 0;
+		border-top: 1px solid var(--line);
+
+		li {
+			display: flex;
+			justify-content: space-between;
+			gap: 12px;
+			font-size: 0.82rem;
+			margin: 0;
+			color: var(--text-2);
+		}
+
+		strong {
+			font-weight: 500;
+			color: var(--text-3);
+		}
+
+		span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			max-width: 60%;
+			text-align: right;
+		}
+	}
+
+	&__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: auto;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--text-2);
+		transition:
+			color var(--t),
+			gap var(--t);
+
+		&::after {
+			content: "→";
+		}
+	}
+
+	// Tuile "Nouvelle salle"
+	&--new {
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		background: transparent;
+		border: 1.5px dashed var(--line-strong);
+		box-shadow: none;
+
+		&::before {
+			display: none;
+		}
+
+		&:hover {
+			background: var(--accent-soft);
+			border-color: var(--accent-line);
+			box-shadow: none;
+		}
+	}
+
+	&__plus {
+		width: 48px;
+		height: 48px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-size: 1.7rem;
+		font-weight: 300;
+		line-height: 1;
+	}
+
+	&__hint {
+		max-width: 26ch;
+		font-size: 0.85rem;
+		color: var(--text-3);
+	}
+}
+
+// ---------------------------------------------------------------
+// Pilotage d'une salle
+// ---------------------------------------------------------------
+#app #container-room_timer.cockpit {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 16px;
+	padding-top: 24px;
+	padding-bottom: 32px;
+}
+
+.cockpit {
+	&__header {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+
+	&__title {
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2vw, 2rem);
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.2;
+		margin-top: 4px;
+	}
+
+	&__header-actions {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	&__controls {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+
+	&__primary {
+		display: flex;
+		gap: 10px;
+
+		#play,
+		#stop {
+			min-width: 200px;
+		}
+	}
+
+	&__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 300px;
+		gap: 20px;
+		align-items: start;
+	}
+}
+
+// Pastille d'état
+#app .status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	padding: 0 14px;
+	border-radius: 999px;
+	border: 1px solid var(--line-strong);
+	background: var(--surface-sunken);
+	color: var(--text-2);
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+
+	&::before {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--text-3);
+	}
+
+	&[data-status="running"] {
+		color: var(--text);
+		&::before {
+			background: var(--ok);
+			box-shadow: 0 0 0 4px var(--ok-soft);
+		}
+	}
+
+	&[data-status="paused"]::before {
+		background: var(--warn);
+		box-shadow: 0 0 0 4px var(--warn-soft);
+	}
+
+	&[data-status="overtime"] {
+		color: var(--danger);
+		border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+		&::before {
+			background: var(--danger);
+			box-shadow: 0 0 0 4px var(--danger-soft);
+		}
+	}
+}
+
+// Le chrono
+#app .clock {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: clamp(190px, 27vh, 320px);
+	padding: 22px 32px 30px;
+	border-radius: var(--r-xl);
+	border: 1px solid var(--line);
+	background:
+		radial-gradient(
+			120% 90% at 50% 0%,
+			color-mix(in srgb, var(--accent) 10%, transparent),
+			transparent 70%
+		),
+		color-mix(in srgb, var(--surface) 80%, var(--bg-deep));
+	box-shadow:
+		var(--shadow-2),
+		inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent);
+	overflow: hidden;
+	transition: border-color 400ms var(--ease);
+
+	&__time {
+		font-family: var(--font-display);
+		font-size: clamp(4.5rem, 11vw, 9.5rem);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+		color: var(--text);
+		text-shadow: none;
+		transition: color 400ms var(--ease);
+	}
+
+	&__initial {
+		font-family: var(--font-display);
+		font-size: 1.05rem;
+		color: var(--text-3);
+		text-decoration: line-through;
+		margin-bottom: 6px;
+	}
+
+	&__progress {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 4px;
+		background: color-mix(in srgb, var(--text) 6%, transparent);
+	}
+
+	&__progress-bar {
+		height: 100%;
+		background: var(--accent);
+		transform-origin: left center;
+		transform: scaleX(1);
+		transition:
+			transform 1s linear,
+			background 400ms var(--ease);
+	}
+
+	// Alarme de fin : bouton bien visible dans le chrono
+	&__alert {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 38px;
+		padding: 0 14px;
+		border-radius: 999px;
+		border: 0;
+		background: var(--danger);
+		color: #fff;
+		font-weight: 600;
+		font-size: 0.85rem;
+		cursor: pointer;
+		box-shadow: 0 0 0 6px var(--danger-soft);
+
+		&.hidden {
+			display: none !important;
+		}
+	}
+
+	// Pas encore lancé : chrono légèrement atténué
+	&[data-status="idle"] .clock__time {
+		color: color-mix(in srgb, var(--text) 82%, transparent);
+	}
+
+	&.is-warning {
+		border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+		.clock__time {
+			color: var(--warn);
+		}
+		.clock__progress-bar {
+			background: var(--warn);
+		}
+	}
+
+	&.is-critical,
+	&.is-overtime {
+		border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+		.clock__time {
+			color: var(--danger);
+		}
+		.clock__progress-bar {
+			background: var(--danger);
+		}
+	}
+
+	&.is-critical {
+		animation: clock-critical 2s ease-in-out infinite;
+	}
+}
+
+@keyframes clock-critical {
+	0%,
+	100% {
+		box-shadow: var(--shadow-2);
+	}
+	50% {
+		box-shadow:
+			var(--shadow-2),
+			0 0 0 4px var(--danger-soft);
+	}
+}
+
+// Ajustement du temps (contrôle segmenté)
+#app .segmented {
+	display: inline-flex;
+	align-items: center;
+	height: 44px;
+	padding: 4px;
+	gap: 2px;
+	border-radius: var(--r-md);
+	border: 1px solid var(--line-strong);
+	background: var(--surface-sunken);
+	overflow: visible;
+
+	button {
+		min-width: 52px;
+		height: 34px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: var(--r-sm);
+		background: transparent;
+		color: var(--text-2);
+		font-family: var(--font-display);
+		font-size: 0.98rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		box-shadow: none;
+		text-shadow: none;
+		cursor: pointer;
+		transition:
+			background var(--t-fast),
+			color var(--t-fast);
+
+		& + button {
+			border: 0;
+		}
+
+		&:hover {
+			background: color-mix(in srgb, var(--text) 8%, transparent);
+			transform: none;
+		}
+
+		&[data-adjust-minutes^="-"]:hover {
+			color: var(--danger);
+		}
+		&:not([data-adjust-minutes^="-"]):hover {
+			color: var(--ok);
+		}
+	}
+
+	&__label {
+		padding: 0 6px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-3);
+	}
+}
+
+// Message affiché aux joueurs (aperçu en direct)
+#app .live-message {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 14px;
+	padding: 10px 10px 10px 14px;
+	margin-bottom: 12px;
+	border-radius: var(--r-md);
+	border: 1px solid var(--accent-line);
+	background: var(--accent-soft);
+
+	&__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-family: var(--font-display);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--accent);
+		white-space: nowrap;
+	}
+
+	&__text {
+		color: var(--text);
+		font-size: 0.95rem;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+
+	&.is-empty {
+		border-color: var(--line);
+		background: var(--surface-sunken);
+
+		.live-message__label {
+			color: var(--text-3);
+		}
+		.live-dot {
+			background: var(--text-3);
+			animation: none;
+		}
+		.live-message__text {
+			color: var(--text-3);
+		}
+		#btn-clear {
+			visibility: hidden;
+		}
+	}
+}
+
+.live-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--accent);
+	animation: live 2s ease-in-out infinite;
+}
+
+@keyframes live {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+// Zone de rédaction
+#app .composer {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	&__search {
+		position: relative;
+		width: 100%;
+		margin: 0;
+
+		.composer__search-icon {
+			position: absolute;
+			left: 14px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: var(--text-3);
+			pointer-events: none;
+			z-index: 1;
+		}
+
+		#phrases-select {
+			width: 100%;
+			padding: 0 40px 0 42px;
+		}
+
+		.clear-phrase-btn {
+			position: absolute;
+			right: 6px;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 32px;
+			height: 32px;
+			display: none;
+			place-items: center;
+			border: 0;
+			border-radius: var(--r-sm);
+			background: transparent;
+			color: var(--text-3);
+			box-shadow: none;
+			z-index: 1;
+
+			&.visible {
+				display: grid;
+			}
+
+			&:hover {
+				color: var(--text);
+				background: color-mix(in srgb, var(--text) 8%, transparent);
+			}
+		}
+	}
+
+	&__filters {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+		margin: 0;
+
+		.phrases-filter-select {
+			flex: 1;
+			min-width: 0;
+			height: 38px;
+			font-size: 0.88rem;
+		}
+
+		.phrases-favorites-label {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			height: 38px;
+			padding: 0 12px;
+			border-radius: var(--r-sm);
+			border: 1px solid var(--line-strong);
+			background: transparent;
+			font-size: 0.85rem;
+			color: var(--text-2);
+			white-space: nowrap;
+			cursor: pointer;
+
+			&:hover {
+				color: var(--text);
+				border-color: color-mix(in srgb, var(--text) 24%, transparent);
+			}
+		}
+	}
+
+	&__box {
+		position: relative;
+
+		textarea {
+			display: block;
+			width: 100%;
+			min-height: 92px;
+			padding: 14px 54px 14px 14px;
+			font-size: 1.02rem;
+			line-height: 1.5;
+			resize: vertical;
+		}
+
+		#notification-message {
+			display: none;
+		}
+	}
+
+	&__tools {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	&__footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		button[type="submit"] {
+			position: relative;
+			min-width: 150px;
+			height: 44px;
+		}
+
+		.send-check {
+			position: absolute;
+			top: -8px;
+			right: -8px;
+			width: 22px;
+			height: 22px;
+			display: grid;
+			place-items: center;
+			border-radius: 50%;
+			background: var(--ok);
+			color: #fff;
+			font-size: 0.75rem;
+			opacity: 0;
+			transform: scale(0.6);
+			transition:
+				opacity var(--t),
+				transform var(--t);
+
+			&.show {
+				opacity: 1;
+				transform: scale(1);
+			}
+		}
+	}
+
+	&__counter {
+		font-family: var(--font-display);
+		font-size: 0.8rem;
+		color: var(--text-3);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+// Liste déroulante des phrases (autocomplétion)
+#app .composer .phrases-dropdown {
+	top: calc(100% + 6px);
+	border-radius: var(--r-md);
+	border: 1px solid var(--line-strong);
+	background: var(--surface-raised);
+	box-shadow: var(--shadow-3);
+}
+
+// Sons
+#app .sound-btn {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 60px;
+	padding: 10px 14px;
+	margin-bottom: 8px;
+	border-radius: var(--r-md);
+	border: 1px solid var(--line);
+	background: var(--surface-sunken);
+	color: var(--text);
+	text-align: left;
+	cursor: pointer;
+	transition:
+		border-color var(--t-fast),
+		background var(--t-fast);
+
+	> .icon:first-child {
+		width: 20px;
+		height: 20px;
+		color: var(--accent);
+	}
+
+	&:hover:not(:disabled) {
+		border-color: var(--accent-line);
+		background: var(--accent-soft);
+	}
+
+	&:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	&.hidden {
+		display: none;
+	}
+
+	&__text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	&__name {
+		font-weight: 600;
+		font-size: 0.92rem;
+	}
+
+	&__file {
+		font-size: 0.78rem;
+		color: var(--text-3);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__play {
+		width: 16px;
+		height: 16px;
+		color: var(--text-3);
+	}
+
+	&--active {
+		border-color: var(--accent-line);
+		background: var(--accent-soft);
+	}
+}
+
+// Petit égaliseur animé pendant la lecture du son d'ambiance
+.eq {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: 2px;
+	width: 20px;
+	height: 18px;
+
+	i {
+		width: 4px;
+		height: 100%;
+		border-radius: 2px;
+		background: var(--accent);
+		animation: eq 1s ease-in-out infinite;
+		transform-origin: bottom;
+
+		&:nth-child(2) {
+			animation-delay: -0.4s;
+		}
+		&:nth-child(3) {
+			animation-delay: -0.7s;
+		}
+	}
+}
+
+@keyframes eq {
+	0%,
+	100% {
+		transform: scaleY(0.3);
+	}
+	50% {
+		transform: scaleY(1);
+	}
+}
+
+#app .shortcuts {
+	margin-top: 10px;
+	font-size: 0.76rem;
+	line-height: 1.6;
+	color: var(--text-3);
+	text-align: left;
+	opacity: 1;
+}
+
+// Écrans plus petits (portable 1366×768)
+@media (max-width: 1180px) {
+	.cockpit__grid {
+		grid-template-columns: 1fr;
+	}
+
+	#app .panel--sounds {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 8px;
+
+		.panel__header,
+		.shortcuts {
+			grid-column: 1 / -1;
+		}
+
+		.sound-btn {
+			margin: 0;
+		}
+	}
+}
+
+@media (max-height: 820px) {
+	#app .clock {
+		min-height: 200px;
+		padding: 20px 24px 28px;
+	}
+	#app .clock__time {
+		font-size: clamp(4rem, 9vw, 7.5rem);
+	}
+}
+
+#app #timer-roomNegative.clock__initial {
+	position: static;
+	padding: 0;
+	font-size: 1.05rem;
+	font-weight: 500;
+	color: var(--text-3);
+	text-shadow: none;
+}

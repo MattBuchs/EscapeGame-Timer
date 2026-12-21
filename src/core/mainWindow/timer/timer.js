@@ -8,12 +8,14 @@ const { ipcRenderer } = window.electron;
 import {
 	formatDuration,
 	formatTimerState,
+	getRemainingRatio,
 	getUrgencyLevel,
 } from "../../timeFormat.js";
 
 const timer = document.querySelector("#timer-room");
 const timerInitial = document.querySelector("#timer-roomNegative");
-const timerMiddle = document.querySelector(".timer__middle");
+const timerMiddle = document.querySelector("#timer-clock");
+const progressBar = document.querySelector("#timer-progress-bar");
 const timerStatus = document.querySelector("#timer-status");
 const playTimer = document.querySelector("#play");
 const stopTimer = document.querySelector("#stop");
@@ -128,6 +130,7 @@ const timerObj = {
 		message.value = "";
 		if (counterMessage) counterMessage.textContent = "0";
 		ipcRenderer.send("clear-message");
+		window.dispatchEvent(new CustomEvent("player-message-changed", { detail: "" }));
 	},
 
 	confirmResetTimer() {
@@ -188,6 +191,10 @@ const timerObj = {
 		if (timerMiddle) {
 			URGENCY_CLASSES.forEach((cls) => timerMiddle.classList.remove(cls));
 			if (level !== "normal") timerMiddle.classList.add(`is-${level}`);
+			timerMiddle.dataset.status = state.status;
+		}
+		if (progressBar) {
+			progressBar.style.transform = `scaleX(${getRemainingRatio(state)})`;
 		}
 
 		const isRunning = state.status === "running";
@@ -332,6 +339,7 @@ const timerObj = {
 			if (counterMessage) counterMessage.textContent = "0";
 		}
 		ipcRenderer.send("clear-message");
+		window.dispatchEvent(new CustomEvent("player-message-changed", { detail: "" }));
 	},
 };
 

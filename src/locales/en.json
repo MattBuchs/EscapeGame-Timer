@@ -5,7 +5,12 @@
 		"settings": "Settings",
 		"activatePro": "Activate PRO version",
 		"contact": "Contact",
-		"updateAvailable": "New version {{version}} available! Click to download."
+		"updateAvailable": "New version {{version}} available! Click to download.",
+		"currentRoom": "Current room",
+		"controlRoom": "Control",
+		"addPhrase": "Add a phrase",
+		"volume": "Volumes",
+		"editRoom": "Edit room"
 	},
 	"update": {
 		"newVersionAvailable": "New version available!",
@@ -19,7 +24,7 @@
 		"notificationSoundLabel": "Notification sound: ",
 		"ambientSoundLabel": "Ambient sound: ",
 		"endTimerSoundLabel": "Timer sound: ",
-		"noTimer": "There are no timers at the moment...",
+		"noTimer": "No room yet",
 		"createTimerPrompt": "If you want to create one, click on this button: ",
 		"secondWindowModal": {
 			"title": "Secondary Window",
@@ -38,7 +43,13 @@
 			"step5End": "again to reactivate fullscreen mode.",
 			"close": "Close",
 			"tip": "Tip: from a room's screen, the \"Switch screen\" button sends the players' window straight to the next screen. The window also repositions itself automatically when a screen is plugged in."
-		}
+		},
+		"eyebrow": "GameMaster OS",
+		"roomsTitle": "Your rooms",
+		"subtitle": "Pick a room to start a game.",
+		"openRoom": "Open room",
+		"newRoom": "New room",
+		"newRoomHint": "Create a room: duration, alarm, sounds and hints."
 	},
 	"addTimer": {
 		"title": "Add Timer",
@@ -115,7 +126,7 @@
 	},
 	"room": {
 		"start": "Start",
-		"stop": "Stop",
+		"stop": "Pause",
 		"reset": "Reset",
 		"startTimerTitle": "Start timer",
 		"pauseTimerTitle": "Pause timer",
@@ -148,9 +159,17 @@
 		"adjustTimeTitle": "Add or remove time for the players (bonus / penalty)",
 		"movePlayerScreen": "Switch screen",
 		"movePlayerScreenTitle": "Send the players' window to the next screen",
-		"shortcutsHint": "Shortcuts: Space = start / pause · + / − = ±1 min · N = notification · Shift+Enter = send",
+		"shortcutsHint": "Space: start / pause · + / −: ±1 min · N: notification · Shift+Enter: send",
 		"singleScreen": "Only one screen detected: plug in a second screen or a projector.",
-		"playerScreenMoved": "Players' screen moved"
+		"playerScreenMoved": "Players' screen moved",
+		"eyebrow": "Current room",
+		"stopAlert": "Stop alarm",
+		"messagesTitle": "Message to players",
+		"onPlayerScreen": "On screen",
+		"nothingDisplayed": "No message displayed",
+		"messagePlaceholder": "Write a hint for the players…",
+		"soundsTitle": "Sounds",
+		"playing": "Playing"
 	},
 	"modal": {
 		"customTheme": {
@@ -336,5 +355,9 @@
 		"errorNoLicense": "No active PRO license",
 		"licenseType": "Type",
 		"licenseEmail": "Email"
+	},
+	"player": {
+		"elapsedLabel": "Time spent in the room",
+		"messageLabel": "Message"
 	}
 }

@@ -1,0 +1,263 @@
+// ============================================================
+// DESIGN SYSTEM v2 — formulaires (ajout / modification de salle,
+// paramètres, modales de phrase et de volume)
+// ============================================================
+
+// Formulaire de salle : deux colonnes pour nom + durée
+#app .addTimer__container {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 22px 24px;
+	padding: 28px;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+
+	> button,
+	> .addTimer__container--section:last-of-type ~ button {
+		grid-column: 1 / -1;
+		justify-self: start;
+		margin-top: 4px;
+	}
+}
+
+#app .addTimer__container--section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+
+	// Les sons occupent toute la largeur
+	&:nth-of-type(n + 3) {
+		grid-column: 1 / -1;
+	}
+
+	> div {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+
+	select {
+		flex: 1;
+	}
+
+	input {
+		width: 100%;
+	}
+}
+
+#app .addTimer label,
+#app .settingsRooms label,
+#app .modal label {
+	font-size: 0.86rem;
+	font-weight: 600;
+	color: var(--text-2);
+	letter-spacing: 0.01em;
+}
+
+// Boutons écouter / arrêter un son
+#app .listen-music,
+#app .stop-music {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border-radius: var(--r-sm);
+	border: 1px solid var(--line-strong);
+	background: transparent;
+	box-shadow: none;
+	transition:
+		background var(--t-fast),
+		border-color var(--t-fast);
+
+	&.hidden {
+		display: none;
+	}
+
+	img {
+		width: 18px;
+		height: 18px;
+		opacity: 0.8;
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--accent-soft);
+		border-color: var(--accent-line);
+		transform: none;
+		box-shadow: none;
+	}
+
+	&:disabled {
+		opacity: 0.4;
+	}
+}
+
+#app .stop-music {
+	background: var(--accent-soft);
+	border-color: var(--accent-line);
+}
+
+// Paramètres : sections et zones d'import
+#app .settingsRooms__section {
+	padding: 26px 28px;
+	margin: 0 0 18px;
+	width: 100%;
+	max-width: none;
+}
+
+#app .settingsRooms__section h3,
+#app .settingsRooms__section > h2 {
+	font-size: 1.05rem;
+	padding-bottom: 14px;
+	margin-bottom: 18px;
+	border-bottom: 1px solid var(--line);
+	color: var(--text);
+}
+
+#app .settingsRooms__section--drop {
+	border: 1.5px dashed var(--line-strong);
+	border-radius: var(--r-md);
+	background: transparent;
+	box-shadow: none;
+	transition:
+		border-color var(--t-fast),
+		background var(--t-fast);
+
+	&:hover {
+		border-color: var(--accent-line);
+		background: var(--accent-soft);
+		transform: none;
+	}
+
+	button {
+		height: 40px;
+		padding: 0 16px;
+		border-radius: var(--r-sm);
+		border: 1px solid var(--line-strong);
+		background: var(--surface-raised);
+		color: var(--text);
+		font-weight: 600;
+		font-size: 0.88rem;
+		box-shadow: none;
+		text-shadow: none;
+
+		&:hover {
+			border-color: var(--accent-line);
+			background: var(--accent-soft);
+			transform: none;
+			box-shadow: none;
+		}
+	}
+
+	img {
+		width: 28px;
+		opacity: 0.5;
+	}
+}
+
+// Options radio / checkbox des paramètres
+#app .settingsRooms__section--container > div,
+#app .settingsRooms label:has(input[type="radio"]),
+#app .settingsRooms label:has(input[type="checkbox"]) {
+	border-radius: var(--r-sm);
+}
+
+// Modales de formulaire
+#app .modal__content {
+	padding: 32px;
+
+	.modal__content--titlePhrase,
+	.modal__content--titleSound {
+		font-family: var(--font-display);
+		font-size: 1.45rem;
+		font-weight: 600;
+		line-height: 1.25;
+		margin: 0 48px 22px 0;
+	}
+
+	textarea {
+		width: 100%;
+		padding: 12px 14px;
+		resize: vertical;
+	}
+}
+
+#app .modal__content--validate {
+	width: 100%;
+	margin-top: 18px;
+}
+
+// Volumes : pourcentage aligné et sobre
+#app .volume {
+	p {
+		font-family: var(--font-display);
+		font-variant-numeric: tabular-nums;
+		color: var(--text-2);
+		min-width: 3.5em;
+		text-align: right;
+	}
+}
+
+// Confirmations (reset, quitter la salle)
+#app .modal__confirm,
+#app .modal__exit {
+	padding: 28px;
+	max-width: 440px;
+
+	p {
+		font-size: 1rem;
+		line-height: 1.5;
+		color: var(--text);
+		margin-bottom: 20px;
+	}
+
+	> div,
+	.modal__exit--btn {
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+	}
+}
+
+@media (max-width: 1100px) {
+	#app .addTimer__container {
+		grid-template-columns: 1fr;
+	}
+}
+
+// Badge PRO : discret, à la taille de son contenu
+#app .premium-badge,
+#app .pro-badge {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	width: auto;
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	border: 1px solid var(--accent-line);
+	color: var(--accent);
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	box-shadow: none;
+	animation: none;
+}
+
+#app .settingsRooms__section .premium-badge {
+	position: absolute;
+	top: 26px;
+	right: 28px;
+}
+
+#app .settingsRooms__section {
+	position: relative;
+}

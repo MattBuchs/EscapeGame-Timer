@@ -8,6 +8,30 @@ const supprMessage = document.querySelector("#img-delete");
 const getMessage = document.querySelector("#img-back");
 const counterMessage = document.querySelector("#counter-message");
 const notificationMessage = document.querySelector("#notification-message");
+const playerPreview = document.querySelector("#player-preview");
+const playerPreviewText = document.querySelector("#player-preview-text");
+
+const tr = (key, fallback) => {
+	const value = window.i18n ? window.i18n.t(key) : key;
+	return value === key ? fallback : value;
+};
+
+/** Affiche au Game Master ce que les joueurs voient en ce moment. */
+function updatePlayerPreview(text) {
+	if (!playerPreview || !playerPreviewText) return;
+	const isEmpty = !text;
+	playerPreview.classList.toggle("is-empty", isEmpty);
+	playerPreviewText.textContent = isEmpty
+		? tr("room.nothingDisplayed", "Aucun message affiché")
+		: text;
+	// Le texte est géré dynamiquement : ne pas le laisser retraduire
+	if (isEmpty) playerPreviewText.setAttribute("data-i18n", "room.nothingDisplayed");
+	else playerPreviewText.removeAttribute("data-i18n");
+}
+
+window.addEventListener("player-message-changed", (e) =>
+	updatePlayerPreview(e.detail),
+);
 
 const messagesObj = {
 	message: null,
@@ -35,6 +59,11 @@ const messagesObj = {
 
 			ipcRenderer.send("send-message", messageWrited);
 			this.message = messageWrited;
+			updatePlayerPreview(messageWrited);
+
+			// Message parti : on libère la zone de saisie pour le suivant
+			message.value = "";
+			counterMessage.textContent = "0";
 
 			// Afficher la confirmation d'envoi
 			this.showSendConfirmation();
@@ -110,6 +139,7 @@ const messagesObj = {
 
 	clearMessage() {
 		ipcRenderer.send("clear-message");
+		updatePlayerPreview("");
 	},
 
 	deleteMessage() {

@@ -1,277 +1,289 @@
-<div id="container-room_timer">
-    <div class="timer">
-        <div class="timer__top">
-            <div class="timer__top--manageTimer">
-                <button
-                    id="play"
-                    data-i18n-title="room.startTimerTitle"
-                    title="Lancer le timer"
-                    data-i18n="room.start"
-                >
-                    Commencer
-                </button>
-                <button
-                    id="stop"
-                    class="hidden"
-                    data-i18n-title="room.pauseTimerTitle"
-                    title="Mettre en pause le timer"
-                    data-i18n="room.stop"
-                >
-                    Arrêter
-                </button>
-                <button
-                    id="reset"
-                    data-i18n-title="room.resetTimerTitle"
-                    title="Réinitialiser le timer"
-                    data-i18n="room.reset"
-                >
-                    Réinitialiser
-                </button>
-            </div>
+<div id="container-room_timer" class="cockpit">
+	<!-- En-tête : salle, état, écran joueurs -->
+	<header class="cockpit__header">
+		<div class="cockpit__heading">
+			<span class="eyebrow" data-i18n="room.eyebrow">Salle en cours</span>
+			<h2 id="room-title" class="cockpit__title">—</h2>
+		</div>
+		<div class="cockpit__header-actions">
+			<span id="timer-status" class="status-pill" data-status="idle">Prêt</span>
+			<button
+				type="button"
+				id="btn-move-player-screen"
+				class="btn btn--ghost btn--sm"
+				data-i18n-title="room.movePlayerScreenTitle"
+				title="Envoyer l'écran des joueurs sur l'écran suivant"
+			>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<rect x="2" y="4" width="20" height="13" rx="2"></rect>
+					<path d="M8 21h8M12 17v4"></path>
+				</svg>
+				<span data-i18n="room.movePlayerScreen">Changer d'écran</span>
+			</button>
+		</div>
+	</header>
 
-            <div class="timer__top--img">
-                <img
-                    src="../../../public/img/logo_gamemaster-og_white.png"
-                    alt="Logo"
-                    class="logo-white"
-                />
-                <img
-                    src="../../../public/img/logo_gamemaster-og_black.png"
-                    alt="Logo"
-                    class="logo-black"
-                />
-            </div>
+	<!-- Chrono -->
+	<section id="timer-clock" class="clock" aria-live="off">
+		<p id="timer-roomNegative" class="clock__initial hidden"></p>
+		<p id="timer-room" class="clock__time">--:--</p>
+		<div class="clock__progress" aria-hidden="true">
+			<div id="timer-progress-bar" class="clock__progress-bar"></div>
+		</div>
 
-            <div class="timer__top--sound">
-                <button
-                    type="submit"
-                    id="btn-notification_sound"
-                    data-i18n-title="room.notificationTitle"
-                    title="Lancer le son de la notification"
-                    data-i18n="room.notification"
-                >
-                    Notification
-                </button>
-                <button
-                    type="submit"
-                    id="btn-ambient_sound"
-                    data-i18n-title="room.ambientSoundTitle"
-                    title="Lancer le son ambiant"
-                    data-i18n="room.ambientSound"
-                >
-                    Son ambiant
-                </button>
-                <button
-                    type="submit"
-                    class="hidden timer__top--sound--stop"
-                    id="btn-stop--ambient_sound"
-                    data-i18n="room.stopAmbientSound"
-                >
-                    Stopper son ambiant
-                </button>
-            </div>
-        </div>
+		<button
+			id="stop-alert"
+			class="clock__alert hidden"
+			type="button"
+			data-i18n-title="room.stopAlertTitle"
+			title="Stopper l'alerte"
+		>
+			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+				<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path>
+			</svg>
+			<svg class="icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+				<path d="m16 9 6 6M22 9l-6 6"></path>
+			</svg>
+			<span data-i18n="room.stopAlert">Couper l'alarme</span>
+		</button>
+	</section>
 
-        <div class="timer__middle">
-            <p id="timer-roomNegative" class="timer__middle--initial hidden"></p>
-            <p id="timer-room">--:--</p>
+	<!-- Commandes du chrono -->
+	<div class="cockpit__controls">
+		<div class="cockpit__primary">
+			<button
+				id="play"
+				type="button"
+				class="btn btn--primary btn--xl"
+				data-i18n-title="room.startTimerTitle"
+				title="Lancer le timer"
+			>
+				Commencer
+			</button>
+			<button
+				id="stop"
+				type="button"
+				class="btn btn--warning btn--xl hidden"
+				data-i18n-title="room.pauseTimerTitle"
+				title="Mettre en pause le timer"
+				data-i18n="room.stop"
+			>
+				Pause
+			</button>
+			<button
+				id="reset"
+				type="button"
+				class="btn btn--ghost btn--xl"
+				data-i18n-title="room.resetTimerTitle"
+				title="Réinitialiser le timer"
+				data-i18n="room.reset"
+			>
+				Réinitialiser
+			</button>
+		</div>
 
-            <button
-                id="stop-alert"
-                data-i18n-title="room.stopAlertTitle"
-                title="Stopper l'alerte"
-            >
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="16"
-                    width="20"
-                    viewBox="0 0 640 512"
-                >
-                    <path
-                        d="M533.6 32.5C598.5 85.2 640 165.8 640 256s-41.5 170.7-106.4 223.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C557.5 398.2 592 331.2 592 256s-34.5-142.2-88.7-186.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zM473.1 107c43.2 35.2 70.9 88.9 70.9 149s-27.7 113.8-70.9 149c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C475.3 341.3 496 301.1 496 256s-20.7-85.3-53.2-111.8c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zm-60.5 74.5C434.1 199.1 448 225.9 448 256s-13.9 56.9-35.4 74.5c-10.3 8.4-25.4 6.8-33.8-3.5s-6.8-25.4 3.5-33.8C393.1 284.4 400 271 400 256s-6.9-28.4-17.7-37.3c-10.3-8.4-11.8-23.5-3.5-33.8s23.5-11.8 33.8-3.5zM301.1 34.8C312.6 40 320 51.4 320 64V448c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352H64c-35.3 0-64-28.7-64-64V224c0-35.3 28.7-64 64-64h67.8L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3z"
-                    />
-                </svg>
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 576 512"
-                    class="hidden"
-                >
-                    <path
-                        d="M301.1 34.8C312.6 40 320 51.4 320 64V448c0 12.6-7.4 24-18.9 29.2s-25 3.1-34.4-5.3L131.8 352H64c-35.3 0-64-28.7-64-64V224c0-35.3 28.7-64 64-64h67.8L266.7 40.1c9.4-8.4 22.9-10.4 34.4-5.3zM425 167l55 55 55-55c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-55 55 55 55c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-55-55-55 55c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l55-55-55-55c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"
-                    />
-                </svg>
-            </button>
-        </div>
+		<div
+			class="segmented timer__adjust"
+			role="group"
+			data-i18n-title="room.adjustTimeTitle"
+			title="Ajouter ou retirer du temps aux joueurs"
+		>
+			<button type="button" data-adjust-minutes="-5">−5</button>
+			<button type="button" data-adjust-minutes="-1">−1</button>
+			<span class="segmented__label">min</span>
+			<button type="button" data-adjust-minutes="1">+1</button>
+			<button type="button" data-adjust-minutes="5">+5</button>
+		</div>
+	</div>
 
-        <div class="timer__controls">
-            <span id="timer-status" class="timer__status" data-status="idle"
-                >Prêt</span
-            >
+	<div class="cockpit__grid">
+		<!-- Messages aux joueurs -->
+		<section class="panel panel--messages">
+			<header class="panel__header">
+				<h3 class="panel__title" data-i18n="room.messagesTitle">Message aux joueurs</h3>
+			</header>
 
-            <div
-                class="timer__adjust"
-                role="group"
-                data-i18n-title="room.adjustTimeTitle"
-                title="Ajouter ou retirer du temps aux joueurs"
-            >
-                <button type="button" data-adjust-minutes="-5">−5 min</button>
-                <button type="button" data-adjust-minutes="-1">−1 min</button>
-                <button type="button" data-adjust-minutes="1">+1 min</button>
-                <button type="button" data-adjust-minutes="5">+5 min</button>
-            </div>
+			<!-- Ce que voient les joueurs en ce moment -->
+			<div id="player-preview" class="live-message is-empty">
+				<span class="live-message__label">
+					<span class="live-dot" aria-hidden="true"></span>
+					<span data-i18n="room.onPlayerScreen">À l'écran</span>
+				</span>
+				<p id="player-preview-text" class="live-message__text" data-i18n="room.nothingDisplayed">
+					Aucun message affiché
+				</p>
+				<button
+					type="button"
+					id="btn-clear"
+					class="btn btn--ghost btn--sm"
+					data-i18n-title="room.clearMessagePlayersTitle"
+					title="Effacer message côté Joueurs [shift + suppr]"
+					data-i18n="room.clearMessage"
+				>
+					Effacer
+				</button>
+			</div>
 
-            <button
-                type="button"
-                id="btn-move-player-screen"
-                class="timer__move-screen"
-                data-i18n-title="room.movePlayerScreenTitle"
-                title="Envoyer l'écran des joueurs sur l'écran suivant"
-            >
-                <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                    <line x1="8" y1="21" x2="16" y2="21"></line>
-                    <line x1="12" y1="17" x2="12" y2="21"></line>
-                </svg>
-                <span data-i18n="room.movePlayerScreen">Changer d'écran</span>
-            </button>
-        </div>
+			<form id="form-message" class="composer">
+				<div class="timer__bottom--autocomplete composer__search">
+					<svg class="icon composer__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="11" cy="11" r="7"></circle>
+						<path d="m20 20-3.5-3.5"></path>
+					</svg>
+					<input
+						type="text"
+						id="phrases-select"
+						class="timer__bottom--select"
+						data-i18n-placeholder="room.searchPhrasePlaceholder"
+						placeholder="Choisir ou rechercher une phrase..."
+						autocomplete="off"
+					/>
+					<div id="phrases-dropdown" class="phrases-dropdown hidden"></div>
+					<button
+						type="button"
+						id="clear-phrase-input"
+						class="clear-phrase-btn"
+						data-i18n-title="room.clearSearchTitle"
+						title="Effacer la recherche"
+					>
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M6 6l12 12M18 6 6 18"></path>
+						</svg>
+					</button>
+				</div>
 
-        <p class="timer__shortcuts" data-i18n="room.shortcutsHint">
-            Raccourcis : Espace = lancer / pause · + / − = ±1 min · N =
-            notification
-        </p>
+				<div class="composer__filters timer__bottom--filters">
+					<select id="phrases-category-filter" class="phrases-filter-select">
+						<option value="all" data-i18n="room.allCategories">📋 Toutes les catégories</option>
+					</select>
+					<label class="phrases-favorites-label">
+						<input type="checkbox" id="phrases-favorites-only" />
+						<span data-i18n="room.favoritesOnly">⭐ Favoris uniquement</span>
+					</label>
+				</div>
 
-        <div class="timer__bottom">
-            <form id="form-message">
-                <div class="timer__bottom--filters">
-                    <select
-                        id="phrases-category-filter"
-                        class="phrases-filter-select"
-                    >
-                        <option value="all" data-i18n="room.allCategories">
-                            📋 Toutes les catégories
-                        </option>
-                    </select>
-                    <label class="phrases-favorites-label">
-                        <input type="checkbox" id="phrases-favorites-only" />
-                        <span data-i18n="room.favoritesOnly"
-                            >⭐ Favoris uniquement</span
-                        >
-                    </label>
-                </div>
-                <div class="timer__bottom--autocomplete">
-                    <input
-                        type="text"
-                        id="phrases-select"
-                        class="timer__bottom--select"
-                        data-i18n-placeholder="room.searchPhrasePlaceholder"
-                        placeholder="Choisir ou rechercher une phrase..."
-                        autocomplete="off"
-                    />
-                    <div
-                        id="phrases-dropdown"
-                        class="phrases-dropdown hidden"
-                    ></div>
-                    <button
-                        type="button"
-                        id="clear-phrase-input"
-                        class="clear-phrase-btn"
-                        data-i18n-title="room.clearSearchTitle"
-                        title="Effacer la recherche"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 384 512"
-                            width="14"
-                            height="14"
-                        >
-                            <path
-                                d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"
-                            />
-                        </svg>
-                    </button>
-                </div>
-                <div class="timer__bottom--container">
-                    <div class="timer__bottom--container---message">
-                        <textarea id="message" maxlength="230"></textarea>
+				<div class="composer__box">
+					<textarea
+						id="message"
+						maxlength="230"
+						data-i18n-placeholder="room.messagePlaceholder"
+						placeholder="Écrivez un indice pour les joueurs…"
+					></textarea>
+					<div class="composer__tools">
+						<button
+							id="img-delete"
+							type="button"
+							class="icon-btn"
+							data-i18n-title="room.deleteMessageGMTitle"
+							title="Effacer message côté Game Master [suppr]"
+						>
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"></path>
+								<path d="m17 9-6 6M11 9l6 6"></path>
+							</svg>
+						</button>
+						<button
+							id="img-back"
+							type="button"
+							class="icon-btn"
+							data-i18n-title="room.getLastMessageTitle"
+							title="Récupérer le dernier message envoyé"
+						>
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+								<path d="M3 3v5h5"></path>
+							</svg>
+						</button>
+					</div>
+					<img src="../../../public/img/circle-check.svg" alt="" id="notification-message" class="hidden" />
+				</div>
 
-                        <div>
-                            <button
-                                id="img-delete"
-                                type="button"
-                                data-i18n-title="room.deleteMessageGMTitle"
-                                title="Effacer message côté Game Master [suppr]"
-                            >
-                                <img
-                                    src="../../../public/img/delete.svg"
-                                    data-i18n-alt="room.deletePhrase"
-                                    alt="Supprimer phrase"
-                                    class="img-delete"
-                                />
-                            </button>
-                            <button
-                                id="img-back"
-                                type="button"
-                                data-i18n-title="room.getLastMessageTitle"
-                                title="Récupérer le dernier message envoyé"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 512 512"
-                                    class="img-back"
-                                >
-                                    <path
-                                        d="M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"
-                                    />
-                                </svg>
-                            </button>
-                        </div>
+				<div class="composer__footer">
+					<span class="composer__counter"><span id="counter-message">0</span> / 230</span>
+					<button
+						type="submit"
+						class="btn btn--primary"
+						data-i18n-title="room.sendMessageTitle"
+						title="Envoyer message aux Joueurs [shift + enter]"
+					>
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"></path>
+						</svg>
+						<span data-i18n="room.send">Envoyer</span>
+					</button>
+				</div>
+			</form>
+		</section>
 
-                        <img
-                            src="../../../public/img/circle-check.svg"
-                            alt=""
-                            id="notification-message"
-                            class="hidden"
-                        />
-                        <p class="timer__bottom--container---counter">
-                            <span id="counter-message">0</span> / 230
-                        </p>
-                    </div>
-                    <div class="timer__bottom--container---submit">
-                        <button
-                            type="button"
-                            id="btn-clear"
-                            data-i18n-title="room.clearMessagePlayersTitle"
-                            title="Effacer message côté Joueurs [shift + suppr]"
-                            data-i18n="room.clearMessage"
-                        >
-                            Effacer
-                        </button>
-                        <button
-                            type="submit"
-                            data-i18n-title="room.sendMessageTitle"
-                            title="Envoyer message aux Joueurs [shift + enter]"
-                            data-i18n="room.send"
-                        >
-                            Envoyer
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
+		<!-- Sons -->
+		<aside class="panel panel--sounds">
+			<header class="panel__header">
+				<h3 class="panel__title" data-i18n="room.soundsTitle">Sons</h3>
+			</header>
 
-        <audio src="" id="end-timer_sound" class="sound"></audio>
-        <audio src="" id="notification_sound" class="sound"></audio>
-        <audio src="" id="ambient_sound" class="sound"></audio>
-    </div>
+			<button
+				type="button"
+				id="btn-notification_sound"
+				class="sound-btn"
+				data-i18n-title="room.notificationTitle"
+				title="Lancer le son de la notification"
+			>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+					<path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path>
+				</svg>
+				<span class="sound-btn__text">
+					<span class="sound-btn__name" data-i18n="room.notification">Notification</span>
+					<span id="sound-name-notification" class="sound-btn__file"></span>
+				</span>
+				<kbd>N</kbd>
+			</button>
+
+			<button
+				type="button"
+				id="btn-ambient_sound"
+				class="sound-btn"
+				data-i18n-title="room.ambientSoundTitle"
+				title="Lancer le son ambiant"
+			>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M9 18V5l12-2v13"></path>
+					<circle cx="6" cy="18" r="3"></circle>
+					<circle cx="18" cy="16" r="3"></circle>
+				</svg>
+				<span class="sound-btn__text">
+					<span class="sound-btn__name" data-i18n="room.ambientSound">Son ambiant</span>
+					<span id="sound-name-ambient" class="sound-btn__file"></span>
+				</span>
+				<svg class="icon sound-btn__play" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M7 4v16l13-8Z"></path>
+				</svg>
+			</button>
+
+			<button
+				type="button"
+				class="sound-btn sound-btn--active hidden timer__top--sound--stop"
+				id="btn-stop--ambient_sound"
+			>
+				<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+				<span class="sound-btn__text">
+					<span class="sound-btn__name" data-i18n="room.stopAmbientSound">Stopper son ambiant</span>
+					<span class="sound-btn__file" data-i18n="room.playing">En lecture</span>
+				</span>
+				<svg class="icon sound-btn__play" viewBox="0 0 24 24" aria-hidden="true">
+					<rect x="6" y="6" width="12" height="12" rx="1"></rect>
+				</svg>
+			</button>
+
+			<p class="shortcuts timer__shortcuts" data-i18n="room.shortcutsHint">
+				Raccourcis : Espace = lancer / pause · + / − = ±1 min · N = notification
+			</p>
+		</aside>
+	</div>
+
+	<audio src="" id="end-timer_sound" class="sound"></audio>
+	<audio src="" id="notification_sound" class="sound"></audio>
+	<audio src="" id="ambient_sound" class="sound"></audio>
 </div>

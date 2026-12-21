@@ -24,6 +24,11 @@
 @import "./mainWindow/main/sectionLicense.scss";
 @import "./mainWindow/main/contact.scss";
 @import "./secondWindow/content.scss";
+// Design system v2 (chargé en dernier : remplace les anciens styles)
+@import "./v2/tokens";
+@import "./v2/base";
+@import "./v2/screens";
+@import "./v2/forms";
 
 // ===== GLOBAL STYLES =====
 * {

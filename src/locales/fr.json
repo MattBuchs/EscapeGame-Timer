@@ -5,7 +5,12 @@
 		"settings": "Paramètres",
 		"activatePro": "Activer la version PRO",
 		"contact": "Contact",
-		"updateAvailable": "Nouvelle version {{version}} disponible ! Cliquez pour télécharger."
+		"updateAvailable": "Nouvelle version {{version}} disponible ! Cliquez pour télécharger.",
+		"currentRoom": "Salle en cours",
+		"controlRoom": "Pilotage",
+		"addPhrase": "Ajouter une phrase",
+		"volume": "Volumes",
+		"editRoom": "Modifier la salle"
 	},
 	"update": {
 		"newVersionAvailable": "Nouvelle version disponible !",
@@ -19,7 +24,7 @@
 		"notificationSoundLabel": "Son notification : ",
 		"ambientSoundLabel": "Son ambiant : ",
 		"endTimerSoundLabel": "Son timer : ",
-		"noTimer": "Il n'y a pas de timer pour le moment...",
+		"noTimer": "Aucune salle pour le moment",
 		"createTimerPrompt": "Si vous voulez en créer un, cliquez sur ce bouton : ",
 		"secondWindowModal": {
 			"title": "Fenêtre secondaire",
@@ -38,7 +43,13 @@
 			"step5End": "pour réactiver le mode plein écran.",
 			"close": "Fermer",
 			"tip": "Astuce : depuis l'écran d'une salle, le bouton « Changer d'écran » envoie directement la fenêtre joueurs sur l'écran suivant. La fenêtre se replace aussi automatiquement quand un écran est branché."
-		}
+		},
+		"eyebrow": "GameMaster OS",
+		"roomsTitle": "Vos salles",
+		"subtitle": "Choisissez une salle pour lancer une partie.",
+		"openRoom": "Ouvrir la salle",
+		"newRoom": "Nouvelle salle",
+		"newRoomHint": "Créez une salle : durée, alarme, sons et indices."
 	},
 	"addTimer": {
 		"title": "Ajouter un Timer",
@@ -115,7 +126,7 @@
 	},
 	"room": {
 		"start": "Commencer",
-		"stop": "Arrêter",
+		"stop": "Pause",
 		"reset": "Réinitialiser",
 		"startTimerTitle": "Lancer le timer",
 		"pauseTimerTitle": "Mettre en pause le timer",
@@ -148,9 +159,17 @@
 		"adjustTimeTitle": "Ajouter ou retirer du temps aux joueurs (bonus / pénalité)",
 		"movePlayerScreen": "Changer d'écran",
 		"movePlayerScreenTitle": "Envoyer l'écran des joueurs sur l'écran suivant",
-		"shortcutsHint": "Raccourcis : Espace = lancer / pause · + / − = ±1 min · N = notification · Maj+Entrée = envoyer",
+		"shortcutsHint": "Espace : lancer / pause · + / − : ±1 min · N : notification · Maj+Entrée : envoyer",
 		"singleScreen": "Un seul écran détecté : branchez un second écran ou un vidéoprojecteur.",
-		"playerScreenMoved": "Écran joueurs déplacé"
+		"playerScreenMoved": "Écran joueurs déplacé",
+		"eyebrow": "Salle en cours",
+		"stopAlert": "Couper l'alarme",
+		"messagesTitle": "Message aux joueurs",
+		"onPlayerScreen": "À l'écran",
+		"nothingDisplayed": "Aucun message affiché",
+		"messagePlaceholder": "Écrivez un indice pour les joueurs…",
+		"soundsTitle": "Sons",
+		"playing": "En lecture"
 	},
 	"modal": {
 		"customTheme": {
@@ -336,5 +355,9 @@
 		"errorNoLicense": "Aucune licence PRO active",
 		"licenseType": "Type",
 		"licenseEmail": "Email"
+	},
+	"player": {
+		"elapsedLabel": "Temps passé dans la salle",
+		"messageLabel": "Message"
 	}
 }

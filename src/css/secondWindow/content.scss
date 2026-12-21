@@ -1,401 +1,303 @@
-// ===== SECOND WINDOW - DISPLAY TIMER =====
-.timer2 {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	margin-top: -3%;
-	min-height: 100vh;
-	padding: 3vh $spacing-xl;
-	background: $color-bg-dark;
+// ============================================================
+// ÉCRAN JOUEURS — immersif, lisible de loin
+// Un chrono géant sans cadre, une lumière d'ambiance teintée par le
+// thème, et le message en bas de l'écran comme un sous-titre.
+// ============================================================
 
-	// Modern gradient overlay
-	&::before {
-		content: "";
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: radial-gradient(
-			circle at 50% 50%,
-			rgba(99, 102, 241, 0.1) 0%,
-			transparent 60%
-		);
+body.player-body {
+	margin: 0;
+	height: 100vh;
+	overflow: hidden;
+	cursor: none;
+	background: var(--color-bg-darker);
+	color: var(--color-text-primary);
+	-webkit-font-smoothing: antialiased;
+
+	--player-font: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI",
+		sans-serif;
+	--player-accent: var(--color-primary);
+	--player-state: var(--color-text-primary);
+	--player-glow: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.timer2 {
+	position: relative;
+	height: 100vh;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	justify-items: center;
+	align-items: center;
+	padding: 4vh 6vw 5vh;
+	isolation: isolate;
+	background: transparent;
+
+	// Lumière d'ambiance + vignettage
+	&__ambient {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
 		pointer-events: none;
-		z-index: 0;
+		background:
+			radial-gradient(
+				60% 55% at 50% 45%,
+				var(--player-glow),
+				transparent 70%
+			),
+			radial-gradient(
+				120% 100% at 50% 50%,
+				transparent 55%,
+				rgba(0, 0, 0, 0.55) 100%
+			),
+			var(--color-bg-dark);
+		transition: background 1.2s ease;
 	}
 
+	// ---- Logo ----
 	&__logo {
-		width: clamp(100px, 20vw, 25rem);
-		height: auto;
-		margin-bottom: 3vh;
-		position: relative;
-		z-index: 1;
+		width: clamp(90px, 11vw, 220px);
+		opacity: 0.9;
 
 		img {
 			width: 100%;
-			height: 100%;
+			height: auto;
 			object-fit: contain;
-			filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.5));
+			display: block;
 		}
 
-		// Logo personnalisé
 		.logo-custom {
-			max-width: 250px;
-			max-height: 200px;
+			max-width: 100%;
+			max-height: 14vh;
+			margin: 0 auto;
 		}
 	}
 
-	&__middle {
-		position: relative;
-		@include neon-border($color-primary);
-		border-radius: $radius-2xl;
-		padding: 4vh 2vw;
-		background: linear-gradient(145deg, $color-bg-section, $color-bg-glass);
-		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
-		box-shadow:
-			$shadow-lg,
-			inset 0 0 60px rgba(99, 102, 241, 0.1);
-		z-index: 1;
-
-		&--timer {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			font-size: clamp(4rem, 10.5vw, 25rem);
-			color: $color-text-primary;
-			font-family: $font-family-mono;
-			font-weight: $font-weight-extrabold;
-			letter-spacing: 0.05em;
-			text-shadow:
-				0 0 40px $color-primary-glow,
-				0 0 80px rgba(99, 102, 241, 0.4),
-				0 4px 8px rgba(0, 0, 0, 0.5);
-			line-height: 1;
-			text-wrap: nowrap;
-			letter-spacing: 0;
-		}
-	}
-
-	&__message {
-		@include glass-morphism;
-		width: min(70%, 80%);
-		min-height: 250px;
-		margin-top: 4vh;
-		border-radius: $radius-xl;
-		border: 1px solid $color-border-light;
-		box-shadow: $shadow-lg;
-		word-wrap: break-word;
-		z-index: 1;
-
-		p {
-			font-family: $font-family-primary;
-			font-size: clamp(2rem, 1.8vw, 4rem);
-			color: $color-text-primary;
-			padding: $spacing-2xl;
-			line-height: 1.6;
-			text-align: center;
-		}
-	}
-}
-
-// ===== PHOTO MODE (Fullscreen timer) =====
-.timer2.photo {
-	position: fixed;
-	inset: 0;
-	width: 100vw;
-	min-height: 100vh;
-	height: 100vh;
-	margin-top: 0;
-	padding: 3vh $spacing-xl;
-	background: $color-bg-darker;
-	z-index: 999;
-
-	&::before {
-		display: none;
-	}
-
-	.timer2__logo {
-		position: fixed;
-		top: $spacing-lg;
-		left: $spacing-lg;
-		width: clamp(80px, 12vw, 150px);
-		z-index: 10;
-	}
-
-	.timer2__middle {
-		position: fixed;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		padding: 3vh 5vw;
-		border-width: 3px;
-
-		&--timer {
-			font-size: clamp(6rem, 18vw, 20rem);
-			white-space: nowrap;
-		}
-	}
-
-	.timer2__message {
-		display: none;
-	}
-
-	#timer-roomNegative {
-		display: none;
-	}
-}
-
-// ===== PLAYER SCREEN - STATES =====
-// Pas de curseur sur l'écran des joueurs
-body:has(.timer2) {
-	cursor: none;
-	overflow: hidden;
-}
-
-.timer2 {
+	// ---- Chrono ----
 	&__middle {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		transition:
-			border-color $transition-slow,
-			box-shadow $transition-slow;
-
-		&--initial {
-			font-family: $font-family-mono;
-			font-size: clamp(1.4rem, 2.4vw, 3rem);
-			color: $color-text-muted;
-			text-decoration: line-through;
-			opacity: 0.8;
-			margin-bottom: 1vh;
-		}
+		justify-content: center;
+		width: 100%;
 
 		&--timer {
+			margin: 0;
+			font-family: var(--player-font);
+			font-size: min(24vw, 46vh);
+			font-weight: 600;
+			line-height: 0.9;
+			letter-spacing: -0.03em;
 			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+			color: var(--player-state);
+			text-shadow:
+				0 0 80px var(--player-glow),
+				0 6px 30px rgba(0, 0, 0, 0.45);
 			transition:
-				color $transition-slow,
-				text-shadow $transition-slow;
+				color 800ms ease,
+				text-shadow 800ms ease;
+		}
+
+		&--initial {
+			margin: 0 0 1.5vh;
+			font-family: var(--player-font);
+			font-size: clamp(1.4rem, 3vw, 3.4rem);
+			color: var(--color-text-muted);
+			text-decoration: line-through;
+			text-decoration-thickness: 3px;
+			opacity: 0.8;
 		}
 	}
 
+	&__label {
+		display: none;
+		margin: 0 0 2vh;
+		font-family: var(--player-font);
+		font-size: clamp(1rem, 1.6vw, 1.8rem);
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
+		color: var(--color-text-secondary);
+	}
+
 	&__progress {
-		width: 100%;
-		height: clamp(6px, 0.8vh, 12px);
-		margin-top: 3vh;
-		border-radius: $radius-full;
-		background: rgba(255, 255, 255, 0.08);
+		width: min(60vw, 1100px);
+		height: clamp(4px, 0.6vh, 8px);
+		margin-top: 5vh;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
 		overflow: hidden;
 
 		&-bar {
 			width: 100%;
 			height: 100%;
 			border-radius: inherit;
-			background: linear-gradient(
-				90deg,
-				$color-primary,
-				$color-secondary
-			);
+			background: var(--player-accent);
 			transform-origin: left center;
 			transition:
 				transform 1s linear,
-				background $transition-slow;
+				background 800ms ease;
 		}
 	}
 
+	// ---- Message (sous-titre) ----
 	&__message {
+		width: min(82vw, 1500px);
+		min-height: 18vh;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 1.2vh;
+		padding: 3vh 4vw;
+		border-radius: 20px;
+		background: color-mix(in srgb, var(--color-bg-card) 72%, transparent);
+		border: 1px solid color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+		box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+		backdrop-filter: blur(18px);
 		transition:
-			opacity $transition-slow,
-			transform $transition-slow;
+			opacity 500ms ease,
+			transform 500ms ease;
 
 		&.is-empty {
 			opacity: 0;
-			transform: translateY(12px);
+			transform: translateY(16px);
 		}
 
 		&.is-new {
-			animation: message-in 700ms cubic-bezier(0.22, 1, 0.36, 1);
-		}
-
-		p[data-size="lg"] {
-			font-size: clamp(2.4rem, 3.4vw, 6rem);
-			line-height: 1.3;
-		}
-		p[data-size="md"] {
-			font-size: clamp(2rem, 2.4vw, 4.5rem);
-		}
-		p[data-size="sm"] {
-			font-size: clamp(1.6rem, 1.8vw, 3.2rem);
+			animation: player-message-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
 		}
 	}
 
-	// Moins de 5 minutes
+	&__message-label {
+		font-family: var(--player-font);
+		font-size: clamp(0.8rem, 1.1vw, 1.3rem);
+		font-weight: 600;
+		letter-spacing: 0.32em;
+		text-transform: uppercase;
+		color: var(--player-accent);
+	}
+
+	.message-received {
+		margin: 0;
+		padding: 0;
+		font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+		font-weight: 600;
+		text-align: center;
+		line-height: 1.3;
+		color: var(--color-text-primary);
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+
+		&[data-size="lg"] {
+			font-size: clamp(2rem, 3.6vw, 5.4rem);
+		}
+		&[data-size="md"] {
+			font-size: clamp(1.7rem, 2.7vw, 4rem);
+		}
+		&[data-size="sm"] {
+			font-size: clamp(1.4rem, 2vw, 3rem);
+		}
+	}
+
+	// ---- États ----
 	&.is-warning {
-		.timer2__middle {
-			border-color: $color-warning;
-			box-shadow:
-				$shadow-lg,
-				0 0 40px rgba(245, 158, 11, 0.35);
-		}
-		.timer2__middle--timer {
-			color: $color-warning;
-			text-shadow: 0 0 40px rgba(245, 158, 11, 0.6);
-		}
-		.timer2__progress-bar {
-			background: $color-warning;
-		}
+		--player-state: var(--color-warning);
+		--player-accent: var(--color-warning);
+		--player-glow: color-mix(in srgb, var(--color-warning) 22%, transparent);
 	}
 
-	// Dernière minute
-	&.is-critical {
-		.timer2__middle {
-			border-color: $color-error;
-			animation: critical-glow 1s ease-in-out infinite;
-		}
-		.timer2__middle--timer {
-			color: $color-error;
-			text-shadow: 0 0 50px rgba(239, 68, 68, 0.7);
-			animation: critical-pulse 1s ease-in-out infinite;
-		}
-		.timer2__progress-bar {
-			background: $color-error;
-		}
-	}
-
-	// Temps dépassé
+	&.is-critical,
 	&.is-overtime {
-		.timer2__middle {
-			border-color: $color-error;
-			box-shadow:
-				$shadow-lg,
-				0 0 60px rgba(239, 68, 68, 0.45);
-		}
-		.timer2__middle--timer {
-			color: $color-error;
-			text-shadow: 0 0 40px rgba(239, 68, 68, 0.6);
-		}
+		--player-state: var(--color-error);
+		--player-accent: var(--color-error);
+		--player-glow: color-mix(in srgb, var(--color-error) 28%, transparent);
 	}
 
-	// Ajout / retrait de temps par le Game Master
+	// Dernière minute : respiration lente du halo (pas de clignotement)
+	&.is-critical .timer2__ambient {
+		animation: player-breathe 2s ease-in-out infinite;
+	}
+
+	// Ajout / retrait de temps
 	&__middle--timer.time-added {
-		animation: time-added 1.2s ease-out;
+		animation: player-time-added 1.4s ease-out;
 	}
 	&__middle--timer.time-removed {
-		animation: time-removed 1.2s ease-out;
+		animation: player-time-removed 1.4s ease-out;
+	}
+
+	// ---- Pause = mode photo : temps réalisé, rendu neutre ----
+	&.photo {
+		--player-state: var(--color-text-primary);
+		--player-accent: var(--color-primary);
+		--player-glow: color-mix(in srgb, var(--color-primary) 22%, transparent);
+
+		.timer2__label {
+			display: block;
+		}
+		.timer2__message,
+		#timer-roomNegative {
+			display: none;
+		}
+		.timer2__ambient {
+			animation: none;
+		}
 	}
 }
 
-// En mode photo, on garde un rendu neutre (pas de rouge sur la photo souvenir)
-.timer2.photo {
-	.timer2__middle {
-		border-color: $color-primary;
-		animation: none;
-	}
-	.timer2__middle--timer {
-		color: $color-text-primary;
-		animation: none;
-	}
-}
-
-@keyframes message-in {
+@keyframes player-message-in {
 	from {
 		opacity: 0;
-		transform: translateY(24px) scale(0.97);
+		transform: translateY(24px);
 	}
 	to {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: none;
 	}
 }
 
-@keyframes critical-pulse {
+@keyframes player-breathe {
 	0%,
 	100% {
-		transform: scale(1);
+		opacity: 0.75;
 	}
 	50% {
+		opacity: 1;
+	}
+}
+
+@keyframes player-time-added {
+	0% {
+		color: var(--color-success);
 		transform: scale(1.04);
 	}
-}
-
-@keyframes critical-glow {
-	0%,
 	100% {
-		box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
-	}
-	50% {
-		box-shadow: 0 0 70px rgba(239, 68, 68, 0.7);
+		transform: none;
 	}
 }
 
-@keyframes time-added {
+@keyframes player-time-removed {
 	0% {
-		color: $color-success;
-		transform: scale(1.08);
+		color: var(--color-error);
+		transform: scale(0.97);
 	}
 	100% {
-		transform: scale(1);
-	}
-}
-
-@keyframes time-removed {
-	0% {
-		color: $color-error;
-		transform: scale(0.94);
-	}
-	100% {
-		transform: scale(1);
+		transform: none;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.timer2.is-critical .timer2__middle,
-	.timer2.is-critical .timer2__middle--timer,
-	.timer2__message.is-new {
-		animation: none;
+	.timer2 *,
+	.timer2__ambient {
+		animation: none !important;
 	}
 }
 
-// ===== RESPONSIVE ADJUSTMENTS =====
-@media screen and (max-width: 1120px) {
-	.timer2 {
-		&__middle {
-			&--timer {
-				font-size: clamp(4rem, 10vw, 25rem);
-			}
-		}
-	}
-}
-
-@media screen and (max-width: 768px) {
-	.timer2 {
-		padding: 2vh $spacing-md;
-
-		&__middle {
-			padding: 3vh 4vw;
-
-			&--timer {
-				font-size: clamp(2rem, 10vw, 12rem);
-			}
-		}
-
-		&__message p {
-			padding: $spacing-xl;
-			font-size: $font-size-lg;
-		}
-	}
-
-	.timer2.photo .timer2__middle {
-		padding: 2vh 4vw;
-	}
-}
-
-@media screen and (max-width: 480px) {
-	.timer2 {
-		&__message p {
-			padding: $spacing-lg;
-		}
-	}
+// L'ancienne règle globale #timer-roomNegative (index.scss) est plus spécifique
+.timer2 #timer-roomNegative.timer2__middle--initial {
+	position: static;
+	padding: 0;
+	font-size: clamp(1.4rem, 3vw, 3.4rem);
+	font-weight: 500;
+	color: var(--color-text-muted);
+	text-shadow: none;
 }
