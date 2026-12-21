@@ -31,6 +31,9 @@ const INVOKE_CHANNELS = [
 	"get-current-message",
 	"player-window-next-display",
 	"get-display-count",
+	"backup-export",
+	"backup-import",
+	"backup-sounds-info",
 ];
 
 const SYNC_CHANNELS = [

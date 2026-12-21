@@ -8436,6 +8436,115 @@ body[data-theme=light] #app .settingsRooms__section--drop img {
   box-shadow: none;
 }
 
+#app select option,
+#app select optgroup {
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+
+#app .backup-section__hint {
+  margin: 0 0 16px;
+  max-width: 70ch;
+  color: var(--text-2);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+#app .backup-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#app .backup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: none;
+  cursor: pointer;
+}
+#app .backup-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+#app .backup-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  transform: none;
+}
+#app .backup-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+#app .backup-btn--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#app .backup-btn--primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+#app .backup-section__note {
+  margin: 14px 0 0;
+  color: var(--text-3);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+#app .backup-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+#app .backup-option input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex: none;
+  cursor: pointer;
+}
+#app .backup-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+#app .backup-option.is-disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#app .backup-option.is-disabled input {
+  cursor: default;
+}
+
+#app .backup-option__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#app .backup-option__text strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+#app .backup-option__text small {
+  font-size: 0.84rem;
+  color: var(--text-2);
+}
+
 * {
   box-sizing: border-box;
 }

@@ -102,7 +102,23 @@
 			"resetConfirm": "Do you really want to reset the theme to default values?"
 		},
 		"displaySize": "Display size",
-		"displaySizeHint": "Enlarges all text in this window for easier reading. The player screen is not affected. Shortcuts: Ctrl + / Ctrl − / Ctrl 0."
+		"displaySizeHint": "Enlarges all text in this window for easier reading. The player screen is not affected. Shortcuts: Ctrl + / Ctrl − / Ctrl 0.",
+		"backupTitle": "Data backup",
+		"backupHint": "Export all your rooms, phrases and preferences to a file, to keep them safe or move them to another computer.",
+		"backupExport": "Export a backup",
+		"backupImport": "Import a backup",
+		"backupNote": "Importing replaces the current rooms (a safety copy is made automatically). Included sounds are added without ever overwriting existing ones. The logo is not included.",
+		"backupExported": "Backup exported: {file}",
+		"backupImported": "Backup imported: {rooms} room(s), {phrases} phrase(s).",
+		"backupErrorGameRunning": "Cannot import during a game: reset the timer first.",
+		"backupErrorInvalid": "This file is not a valid GameMaster OS backup.",
+		"backupErrorTooLarge": "The file is too large.",
+		"backupErrorWrite": "The operation failed: the file could not be written.",
+		"backupIncludeSounds": "Include my imported audio files",
+		"backupNoSounds": "No imported sounds yet.",
+		"backupSoundsInfo": "{count} file(s), {size}: the backup will be larger.",
+		"backupExportedWithSounds": "Backup exported with {sounds} sound(s): {file}",
+		"backupSoundsRestored": "Sounds: {restored} added, {skipped} already present kept."
 	},
 	"updateRoom": {
 		"title": "Update Timer",

@@ -971,3 +971,130 @@ body[data-theme="light"] #app {
 		box-shadow: none;
 	}
 }
+
+// ---------------------------------------------------------------
+// Listes déroulantes : la liste native s'ouvre sur fond blanc si on ne
+// lui donne pas de couleur → texte blanc sur blanc dans les thèmes sombres
+// ---------------------------------------------------------------
+#app select option,
+#app select optgroup {
+	background-color: var(--color-bg-card);
+	color: var(--color-text-primary);
+}
+
+// ---------------------------------------------------------------
+// Paramètres : sauvegarde des données
+// ---------------------------------------------------------------
+#app .backup-section__hint {
+	margin: 0 0 16px;
+	max-width: 70ch;
+	color: var(--text-2);
+	font-size: 0.92rem;
+	line-height: 1.5;
+}
+
+#app .backup-section__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+#app .backup-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	height: 46px;
+	padding: 0 20px;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--text);
+	font-weight: 600;
+	font-size: 0.95rem;
+	box-shadow: none;
+	cursor: pointer;
+
+	.icon {
+		width: 18px;
+		height: 18px;
+	}
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--text) 6%, transparent);
+		transform: none;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: progress;
+	}
+
+	&--primary {
+		border-color: transparent;
+		background: var(--accent);
+		color: var(--on-accent);
+
+		&:hover:not(:disabled) {
+			background: var(--accent-strong);
+		}
+	}
+}
+
+#app .backup-section__note {
+	margin: 14px 0 0;
+	color: var(--text-3);
+	font-size: 0.84rem;
+	line-height: 1.5;
+}
+
+#app .backup-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	max-width: 560px;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--r-sm);
+	cursor: pointer;
+	transition: border-color 0.15s ease, background 0.15s ease;
+
+	input {
+		width: 18px;
+		height: 18px;
+		margin: 2px 0 0;
+		flex: none;
+		cursor: pointer;
+	}
+
+	&:has(input:checked) {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+
+	&.is-disabled {
+		opacity: 0.6;
+		cursor: default;
+
+		input {
+			cursor: default;
+		}
+	}
+}
+
+#app .backup-option__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+
+	strong {
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	small {
+		font-size: 0.84rem;
+		color: var(--text-2);
+	}
+}

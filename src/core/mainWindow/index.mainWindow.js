@@ -32,6 +32,7 @@ import timerObj from "./timer/timer.js";
 import "../resourcePathFixer.js";
 import "./UI/rangeFill.js";
 import { initZoom } from "./UI/zoom.js";
+import { initBackup } from "./settings/backup.js";
 import {
 	applyCustomTheme,
 	closeCustomThemeEditor,
@@ -211,3 +212,6 @@ initSecondWindowInfo();
 
 // Zoom de l'interface (confort de lecture)
 initZoom();
+
+// Sauvegarde / restauration des données
+initBackup();

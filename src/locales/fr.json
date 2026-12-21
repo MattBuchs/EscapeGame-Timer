@@ -102,7 +102,23 @@
 			"resetConfirm": "Voulez-vous vraiment réinitialiser le thème aux valeurs par défaut ?"
 		},
 		"displaySize": "Taille de l'affichage",
-		"displaySizeHint": "Agrandit tout le texte de cette fenêtre pour une lecture plus confortable. L'écran joueurs n'est pas modifié. Raccourcis : Ctrl + / Ctrl − / Ctrl 0."
+		"displaySizeHint": "Agrandit tout le texte de cette fenêtre pour une lecture plus confortable. L'écran joueurs n'est pas modifié. Raccourcis : Ctrl + / Ctrl − / Ctrl 0.",
+		"backupTitle": "Sauvegarde des données",
+		"backupHint": "Exportez toutes vos salles, phrases et préférences dans un fichier, pour les garder en sécurité ou les remettre sur un autre ordinateur.",
+		"backupExport": "Exporter une sauvegarde",
+		"backupImport": "Importer une sauvegarde",
+		"backupNote": "L'import remplace les salles actuelles (une copie de sécurité est faite automatiquement). Les sons inclus sont ajoutés sans jamais écraser ceux déjà présents. Le logo n'est pas inclus.",
+		"backupExported": "Sauvegarde exportée : {file}",
+		"backupImported": "Sauvegarde importée : {rooms} salle(s), {phrases} phrase(s).",
+		"backupErrorGameRunning": "Impossible d'importer pendant une partie : réinitialisez d'abord le timer.",
+		"backupErrorInvalid": "Ce fichier n'est pas une sauvegarde GameMaster OS valide.",
+		"backupErrorTooLarge": "Le fichier est trop volumineux.",
+		"backupErrorWrite": "L'opération a échoué : le fichier n'a pas pu être écrit.",
+		"backupIncludeSounds": "Inclure mes fichiers audio importés",
+		"backupNoSounds": "Aucun son importé pour l'instant.",
+		"backupSoundsInfo": "{count} fichier(s), {size} : la sauvegarde sera plus lourde.",
+		"backupExportedWithSounds": "Sauvegarde exportée avec {sounds} son(s) : {file}",
+		"backupSoundsRestored": "Sons : {restored} ajouté(s), {skipped} déjà présent(s) conservé(s)."
 	},
 	"updateRoom": {
 		"title": "Modifier le Timer",

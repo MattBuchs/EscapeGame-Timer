@@ -10,6 +10,7 @@ const {
 	pathToFileUrl,
 } = require("./paths");
 const config = require("../config");
+const { registerBackupHandlers } = require("./backup");
 const {
 	cyclePlayerWindowDisplay,
 	isSafeExternalUrl,
@@ -48,6 +49,9 @@ function setupIPCFunctions({
 	timerEngine,
 }) {
 	let lastPlayerMessage = "";
+
+	// Sauvegarde / restauration des salles et préférences
+	registerBackupHandlers({ ipcMain, dialog, getMainWindow, timerEngine });
 
 	// Envoi protégé : une fenêtre détruite ne doit jamais faire planter le main
 	const safeSend = (win, channel, ...args) => {

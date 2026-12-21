@@ -230,6 +230,36 @@
         </div>
     </section>
 
+    <section class="settingsRooms__section backup-section" id="backup-section">
+        <h3 data-i18n="settings.backupTitle">Sauvegarde des données</h3>
+        <p class="backup-section__hint" data-i18n="settings.backupHint">
+            Exportez toutes vos salles, phrases et préférences dans un fichier,
+            pour les garder en sécurité ou les remettre sur un autre ordinateur.
+        </p>
+        <label class="backup-option" for="backup-include-sounds">
+            <input type="checkbox" id="backup-include-sounds" />
+            <span class="backup-option__text">
+                <strong data-i18n="settings.backupIncludeSounds">Inclure mes fichiers audio importés</strong>
+                <small id="backup-sounds-info"></small>
+            </span>
+        </label>
+        <div class="backup-section__actions">
+            <button type="button" id="btn-backup-export" class="backup-btn backup-btn--primary">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+                <span data-i18n="settings.backupExport">Exporter une sauvegarde</span>
+            </button>
+            <button type="button" id="btn-backup-import" class="backup-btn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"></path><path d="m7 8 5-5 5 5"></path><path d="M5 21h14"></path></svg>
+                <span data-i18n="settings.backupImport">Importer une sauvegarde</span>
+            </button>
+        </div>
+        <p class="backup-section__note" data-i18n="settings.backupNote">
+            L&#39;import remplace les salles actuelles (une copie de sécurité est faite
+            automatiquement). Les sons inclus sont ajoutés sans jamais écraser ceux
+            déjà présents. Le logo n&#39;est pas inclus.
+        </p>
+    </section>
+
     <!-- <div>
         <label for="update-color">Choisir la couleur des boutons</label>
         <input type="color" id="update-color" />
