@@ -26,10 +26,12 @@ const messagesObj = {
 	sendMessage(e) {
 		e.preventDefault();
 
-		const messageWrited = message.value;
+		const messageWrited = message.value.trim().slice(0, 230);
 
-		if (messageWrited !== "" || messageWrited.length > 230) {
-			phrasesSelected.selectedIndex = 0;
+		if (messageWrited !== "") {
+			if ("selectedIndex" in phrasesSelected) {
+				phrasesSelected.selectedIndex = 0;
+			}
 
 			ipcRenderer.send("send-message", messageWrited);
 			this.message = messageWrited;
@@ -75,6 +77,9 @@ const messagesObj = {
 	},
 
 	changeValue() {
+		// #phrases-select est désormais un champ de recherche (autocomplétion) :
+		// la sélection est gérée par phrasesAutocomplete.
+		if (!phrasesSelected.options) return;
 		const index = phrasesSelected.selectedIndex;
 
 		if (phrasesSelected.options[index].value === "") {
@@ -90,12 +95,17 @@ const messagesObj = {
 	},
 
 	updateSelect() {
-		phrasesSelected.selectedIndex = 0;
+		if ("selectedIndex" in phrasesSelected) {
+			phrasesSelected.selectedIndex = 0;
+		}
 		counterMessage.textContent = message.value.length;
 	},
 
 	getMessage() {
+		if (!this.message) return;
 		message.value = this.message;
+		counterMessage.textContent = message.value.length;
+		message.focus();
 	},
 
 	clearMessage() {
@@ -105,11 +115,14 @@ const messagesObj = {
 	deleteMessage() {
 		message.value = "";
 		counterMessage.textContent = "0";
-		phrasesSelected.selectedIndex = 0;
+		if ("selectedIndex" in phrasesSelected) {
+			phrasesSelected.selectedIndex = 0;
+		}
 	},
 
 	handleKeyDown(e) {
-		if (e.shiftKey && e.key === "Enter") this.sendMessage(e);
+		// Shift+Entrée ou Ctrl+Entrée : envoyer
+		if ((e.shiftKey || e.ctrlKey) && e.key === "Enter") this.sendMessage(e);
 		if (!e.shiftKey && e.key === "Delete") this.deleteMessage();
 		if (e.shiftKey && e.key === "Delete") this.clearMessage();
 	},

@@ -60,7 +60,18 @@
 			"!.git/**/*",
 			"!.gitignore",
 			"!templates/**/*",
-			"!scripts/**/*"
+			"!scripts/**/*",
+			"!.env",
+			"!.env.*",
+			"!src/data/license.json",
+			"!obfuscate.js",
+			"!src/**/*.original.js",
+			"!src/**/*.dev.js",
+			"!src/**/*.obfuscated.js",
+			"!**/*.css.map",
+			"!test/**/*",
+			"!docs/**/*",
+			"!api/**/*"
 		],
 		"directories": {
 			"output": "dist"

@@ -18,6 +18,7 @@ const btnAddPhrases = document.querySelector("#btn-add_phrases");
 
 const manageTabsObj = {
     index: 0,
+    pendingTab: null,
 
     init() {
         tabs.forEach((tab) => {
@@ -35,6 +36,17 @@ const manageTabsObj = {
             closeModal(modal, containerRoom)
         );
         modal.addEventListener("click", () => closeModal(modal, containerRoom));
+
+        // Enregistrés une seule fois : avant, chaque ouverture de la modale
+        // ajoutait un listener, et un "Quitter" ouvrait tous les onglets
+        // cliqués précédemment.
+        modalContent.addEventListener("click", (e) => e.stopPropagation());
+        exitModalTimer.addEventListener("click", () => {
+            const tab = this.pendingTab;
+            this.pendingTab = null;
+            modal.classList.add("hidden");
+            if (tab) this.manageTab(tab);
+        });
     },
 
     handleClickTab(tab) {
@@ -106,14 +118,9 @@ const manageTabsObj = {
     },
 
     openModalExitTimer(tab) {
+        this.pendingTab = tab;
         modal.classList.remove("hidden");
-
-        modalContent.addEventListener("click", (e) => e.stopPropagation());
-        exitModalTimer.addEventListener("click", () => {
-            this.manageTab(tab);
-            modal.classList.add("hidden");
-            timerObj.isActive = false;
-        });
+        exitModalTimer.focus();
     },
 
     closeModal() {

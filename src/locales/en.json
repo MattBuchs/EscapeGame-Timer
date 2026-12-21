@@ -36,7 +36,8 @@
 			"step5": "Once positioned, press",
 			"step5Key": "F11",
 			"step5End": "again to reactivate fullscreen mode.",
-			"close": "Close"
+			"close": "Close",
+			"tip": "Tip: from a room's screen, the \"Switch screen\" button sends the players' window straight to the next screen. The window also repositions itself automatically when a screen is plugged in."
 		}
 	},
 	"addTimer": {
@@ -137,7 +138,19 @@
 		"clearMessage": "Clear",
 		"sendMessageTitle": "Send message to Players [shift + enter]",
 		"send": "Send",
-		"noCategory": "📝 No category"
+		"noCategory": "📝 No category",
+		"resume": "Resume",
+		"statusIdle": "Ready",
+		"statusRunning": "Running",
+		"statusPaused": "Paused",
+		"statusOvertime": "Time's up",
+		"elapsed": "Elapsed",
+		"adjustTimeTitle": "Add or remove time for the players (bonus / penalty)",
+		"movePlayerScreen": "Switch screen",
+		"movePlayerScreenTitle": "Send the players' window to the next screen",
+		"shortcutsHint": "Shortcuts: Space = start / pause · + / − = ±1 min · N = notification · Shift+Enter = send",
+		"singleScreen": "Only one screen detected: plug in a second screen or a projector.",
+		"playerScreenMoved": "Players' screen moved"
 	},
 	"modal": {
 		"customTheme": {
@@ -240,7 +253,9 @@
 		"filter": "Filter",
 		"sort": "Sort",
 		"loading": "Loading...",
-		"noData": "No data available"
+		"noData": "No data available",
+		"successTitle": "Success",
+		"errorTitle": "Error"
 	},
 	"license": {
 		"title": "Activate PRO Version",

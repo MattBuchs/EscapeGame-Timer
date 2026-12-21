@@ -33,3 +33,5 @@ api/
 docs/
 
 test/
+# Données personnelles (licence activée en local)
+src/data/license.json

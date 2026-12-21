@@ -2647,6 +2647,144 @@ body.light-navbar .logo-custom-active .logo-black,
     opacity: 1;
   }
 }
+.timer__middle {
+  flex-direction: column;
+  transition: border-color 350ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timer__middle #timer-room {
+  font-variant-numeric: tabular-nums;
+  transition: color 350ms cubic-bezier(0.4, 0, 0.2, 1), text-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timer__middle .timer__middle--initial {
+  font-size: clamp(1rem, 1.8vw, 1.6rem);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-shadow: none;
+  margin-bottom: 0.25rem;
+}
+.timer__middle.is-warning {
+  border-color: var(--color-warning);
+}
+.timer__middle.is-warning #timer-room {
+  color: var(--color-warning);
+  text-shadow: 0 0 30px rgba(245, 158, 11, 0.5);
+}
+.timer__middle.is-critical, .timer__middle.is-overtime {
+  border-color: var(--color-error);
+}
+.timer__middle.is-critical #timer-room, .timer__middle.is-overtime #timer-room {
+  color: var(--color-error);
+  text-shadow: 0 0 30px rgba(239, 68, 68, 0.55);
+}
+.timer__middle.is-critical {
+  animation: gm-critical 1s ease-in-out infinite;
+}
+.timer__controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.timer__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.timer__status::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+.timer__status[data-status=running]::before {
+  background: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success);
+  animation: gm-blink 1.6s ease-in-out infinite;
+}
+.timer__status[data-status=paused]::before {
+  background: var(--color-warning);
+}
+.timer__status[data-status=overtime]::before {
+  background: var(--color-error);
+  box-shadow: 0 0 8px var(--color-error);
+}
+.timer__adjust {
+  display: inline-flex;
+  gap: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+.timer__adjust button {
+  min-width: 4.6rem;
+  height: 2.4rem;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 0;
+  background: var(--color-bg-card);
+  box-shadow: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.timer__adjust button + button {
+  border-left: 1px solid var(--color-border);
+}
+.timer__adjust button:hover:not(:disabled) {
+  background: var(--color-bg-card-hover);
+  transform: none;
+  box-shadow: none;
+}
+.timer__adjust button[data-adjust-minutes^="-"]:hover:not(:disabled) {
+  color: var(--color-error);
+}
+.timer__adjust button:not([data-adjust-minutes^="-"]):hover:not(:disabled) {
+  color: var(--color-success);
+}
+.timer__move-screen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 2.4rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+.timer__shortcuts {
+  width: 100%;
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+@keyframes gm-critical {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(239, 68, 68, 0.6);
+  }
+}
+@keyframes gm-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
 .addTimer {
   width: min(90%, 700px);
   margin: 0 auto;
@@ -4262,6 +4400,17 @@ body.light-navbar .logo-custom-active .logo-black,
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
+.info-tip {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0.5rem;
+  background: var(--color-bg-accent-hover);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .license-section {
   padding: 3rem 2rem;
   max-width: 1600px;
@@ -5558,6 +5707,163 @@ body.light-navbar .logo-custom-active .logo-black,
   display: none;
 }
 
+body:has(.timer2) {
+  cursor: none;
+  overflow: hidden;
+}
+
+.timer2__middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: border-color 350ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timer2__middle--initial {
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+  font-size: clamp(1.4rem, 2.4vw, 3rem);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  opacity: 0.8;
+  margin-bottom: 1vh;
+}
+.timer2__middle--timer {
+  font-variant-numeric: tabular-nums;
+  transition: color 350ms cubic-bezier(0.4, 0, 0.2, 1), text-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timer2__progress {
+  width: 100%;
+  height: clamp(6px, 0.8vh, 12px);
+  margin-top: 3vh;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.timer2__progress-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+  transform-origin: left center;
+  transition: transform 1s linear, background 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timer2__message {
+  transition: opacity 350ms cubic-bezier(0.4, 0, 0.2, 1), transform 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timer2__message.is-empty {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.timer2__message.is-new {
+  animation: message-in 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.timer2__message p[data-size=lg] {
+  font-size: clamp(2.4rem, 3.4vw, 6rem);
+  line-height: 1.3;
+}
+.timer2__message p[data-size=md] {
+  font-size: clamp(2rem, 2.4vw, 4.5rem);
+}
+.timer2__message p[data-size=sm] {
+  font-size: clamp(1.6rem, 1.8vw, 3.2rem);
+}
+.timer2.is-warning .timer2__middle {
+  border-color: var(--color-warning);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.35);
+}
+.timer2.is-warning .timer2__middle--timer {
+  color: var(--color-warning);
+  text-shadow: 0 0 40px rgba(245, 158, 11, 0.6);
+}
+.timer2.is-warning .timer2__progress-bar {
+  background: var(--color-warning);
+}
+.timer2.is-critical .timer2__middle {
+  border-color: var(--color-error);
+  animation: critical-glow 1s ease-in-out infinite;
+}
+.timer2.is-critical .timer2__middle--timer {
+  color: var(--color-error);
+  text-shadow: 0 0 50px rgba(239, 68, 68, 0.7);
+  animation: critical-pulse 1s ease-in-out infinite;
+}
+.timer2.is-critical .timer2__progress-bar {
+  background: var(--color-error);
+}
+.timer2.is-overtime .timer2__middle {
+  border-color: var(--color-error);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4), 0 0 60px rgba(239, 68, 68, 0.45);
+}
+.timer2.is-overtime .timer2__middle--timer {
+  color: var(--color-error);
+  text-shadow: 0 0 40px rgba(239, 68, 68, 0.6);
+}
+.timer2__middle--timer.time-added {
+  animation: time-added 1.2s ease-out;
+}
+.timer2__middle--timer.time-removed {
+  animation: time-removed 1.2s ease-out;
+}
+
+.timer2.photo .timer2__middle {
+  border-color: var(--color-primary);
+  animation: none;
+}
+.timer2.photo .timer2__middle--timer {
+  color: var(--color-text-primary);
+  animation: none;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes critical-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes critical-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 70px rgba(239, 68, 68, 0.7);
+  }
+}
+@keyframes time-added {
+  0% {
+    color: var(--color-success);
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes time-removed {
+  0% {
+    color: var(--color-error);
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer2.is-critical .timer2__middle,
+  .timer2.is-critical .timer2__middle--timer,
+  .timer2__message.is-new {
+    animation: none;
+  }
+}
 @media screen and (max-width: 1120px) {
   .timer2__middle--timer {
     font-size: clamp(4rem, 10vw, 25rem);
@@ -5829,11 +6135,11 @@ img {
   }
 }
 #timer-roomNegative {
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-size: 2.3vw;
-  padding: 0.3vh 0.5vw;
+  position: static;
+  align-self: center;
+  padding: 0;
+  text-decoration: line-through;
+  opacity: 0.75;
   color: var(--color-error);
   font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
   font-weight: 700;

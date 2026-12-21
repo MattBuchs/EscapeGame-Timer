@@ -1,5 +1,4 @@
-const { app, screen } = require("electron");
-// const isDev = require("electron-is-dev");
+const { app, screen, dialog, powerSaveBlocker } = require("electron");
 
 // Charger les variables d'environnement depuis .env
 require("dotenv").config();
@@ -9,74 +8,124 @@ if (process.platform === "win32") {
 	app.setAppUserModelId("com.mattbuchs.gamemasteros");
 }
 
-// Rechargement automatique uniquement en développement
-// if (isDev) {
-//     require("electron-reload")(__dirname, { ignored: [/\.json$/] });
-// }
-
 const {
 	createWindows,
-	createWindowsIf1Screen,
+	watchDisplayChanges,
 } = require("./src/services/createWindows");
 const setupIPCFunctions = require("./src/services/ipcFunctions");
+const TimerEngine = require("./src/services/timerEngine");
 const {
 	ensureUserDataInitialized,
 	ensureUserFoldersExist,
 } = require("./src/services/paths");
-// const AutoUpdater = require("./src/services/autoUpdater");
+
+// Une seule instance : deux instances se disputeraient l'écran joueurs
+if (!app.requestSingleInstanceLock()) {
+	app.quit();
+	process.exit(0);
+}
 
 let windows = [];
-// let updater = null;
+let isQuitting = false;
+let powerSaveId = null;
+const timerEngine = new TimerEngine();
+
+const getWindows = () => windows.filter((win) => win && !win.isDestroyed());
+const getMainWindow = () => getWindows()[0] || null;
+const getPlayerWindow = () => (windows[1] && !windows[1].isDestroyed() ? windows[1] : null);
+
+function confirmQuitIfTimerRunning(mainWindow) {
+	const { status } = timerEngine.snapshot();
+	if (status !== "running" && status !== "paused") return true;
+
+	const isFr = (app.getLocale() || "").toLowerCase().startsWith("fr");
+	const choice = dialog.showMessageBoxSync(mainWindow, {
+		type: "warning",
+		buttons: isFr ? ["Quitter", "Annuler"] : ["Quit", "Cancel"],
+		defaultId: 1,
+		cancelId: 1,
+		title: "GameMaster OS",
+		message: isFr
+			? "Une partie est en cours."
+			: "A game is currently running.",
+		detail: isFr
+			? "Le timer sera perdu si vous quittez l'application."
+			: "The timer will be lost if you quit the application.",
+	});
+	return choice === 0;
+}
 
 const createAppWindows = () => {
 	// Petit délai pour s'assurer que tous les écrans sont détectés
 	// Particulièrement utile au démarrage de l'OS ou après réveil
 	setTimeout(() => {
-		const displays = screen.getAllDisplays();
 		console.log(
 			"Création des fenêtres avec",
-			displays.length,
+			screen.getAllDisplays().length,
 			"écran(s) détecté(s)",
 		);
 
-		if (displays.length === 1) {
-			windows = createWindowsIf1Screen();
-		} else {
-			windows = createWindows();
-		}
+		windows = createWindows();
+		const [mainWindow, playerWindow] = windows;
 
-		setupIPCFunctions(windows);
+		mainWindow.on("close", (event) => {
+			if (isQuitting) return;
+			if (!confirmQuitIfTimerRunning(mainWindow)) {
+				event.preventDefault();
+				return;
+			}
+			isQuitting = true;
+		});
 
-		windows[0].on("closed", () => {
-			windows.slice(1).forEach((win) => win.close());
+		mainWindow.on("closed", () => {
+			isQuitting = true;
+			getWindows().forEach((win) => win.close());
 			windows = [];
 		});
 
-		// Auto-updater désactivé pour distribution locale
-		// Pour activer les mises à jour automatiques, décommentez les lignes ci-dessous
-		// et configurez l'URL du serveur dans package.json
-		/*
-        if (!require("electron-is-dev")) {
-            updater = new AutoUpdater(windows[0]);
-            setTimeout(() => {
-                updater.checkForUpdatesAndNotify();
-            }, 5000);
-        }
-        */
+		// La fenêtre joueurs ne se ferme qu'avec l'application :
+		// un Alt+F4 malencontreux en pleine partie ne doit pas la faire disparaître.
+		if (playerWindow) {
+			playerWindow.on("close", (event) => {
+				if (!isQuitting) event.preventDefault();
+			});
+		}
 	}, 300); // Délai de 300ms pour la détection des écrans
 };
+
+app.on("second-instance", () => {
+	const mainWindow = getMainWindow();
+	if (mainWindow) {
+		if (mainWindow.isMinimized()) mainWindow.restore();
+		mainWindow.focus();
+	}
+});
+
+app.on("before-quit", () => {
+	isQuitting = true;
+});
 
 app.whenReady().then(() => {
 	ensureUserDataInitialized();
 	ensureUserFoldersExist();
+
+	// Les IPC sont enregistrés une seule fois, ils lisent la liste de fenêtres à jour
+	setupIPCFunctions({ getWindows, getMainWindow, getPlayerWindow, timerEngine });
+	watchDisplayChanges(getPlayerWindow);
+
+	// L'écran joueurs ne doit jamais se mettre en veille pendant une session
+	powerSaveId = powerSaveBlocker.start("prevent-display-sleep");
 
 	createAppWindows();
 
 	app.on("activate", () => {
 		if (windows.length === 0) createAppWindows();
 	});
+});
 
-	app.on("window-all-closed", () => {
-		if (process.platform !== "darwin") app.quit();
-	});
+app.on("window-all-closed", () => {
+	if (powerSaveId !== null && powerSaveBlocker.isStarted(powerSaveId)) {
+		powerSaveBlocker.stop(powerSaveId);
+	}
+	if (process.platform !== "darwin") app.quit();
 });

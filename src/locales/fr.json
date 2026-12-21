@@ -36,7 +36,8 @@
 			"step5": "Une fois positionnée, appuyez de nouveau sur",
 			"step5Key": "F11",
 			"step5End": "pour réactiver le mode plein écran.",
-			"close": "Fermer"
+			"close": "Fermer",
+			"tip": "Astuce : depuis l'écran d'une salle, le bouton « Changer d'écran » envoie directement la fenêtre joueurs sur l'écran suivant. La fenêtre se replace aussi automatiquement quand un écran est branché."
 		}
 	},
 	"addTimer": {
@@ -137,7 +138,19 @@
 		"clearMessage": "Effacer",
 		"sendMessageTitle": "Envoyer message aux Joueurs [shift + enter]",
 		"send": "Envoyer",
-		"noCategory": "📝 Sans catégorie"
+		"noCategory": "📝 Sans catégorie",
+		"resume": "Reprendre",
+		"statusIdle": "Prêt",
+		"statusRunning": "En cours",
+		"statusPaused": "En pause",
+		"statusOvertime": "Temps écoulé",
+		"elapsed": "Écoulé",
+		"adjustTimeTitle": "Ajouter ou retirer du temps aux joueurs (bonus / pénalité)",
+		"movePlayerScreen": "Changer d'écran",
+		"movePlayerScreenTitle": "Envoyer l'écran des joueurs sur l'écran suivant",
+		"shortcutsHint": "Raccourcis : Espace = lancer / pause · + / − = ±1 min · N = notification · Maj+Entrée = envoyer",
+		"singleScreen": "Un seul écran détecté : branchez un second écran ou un vidéoprojecteur.",
+		"playerScreenMoved": "Écran joueurs déplacé"
 	},
 	"modal": {
 		"customTheme": {
@@ -240,7 +253,9 @@
 		"filter": "Filtrer",
 		"sort": "Trier",
 		"loading": "Chargement...",
-		"noData": "Aucune donnée disponible"
+		"noData": "Aucune donnée disponible",
+		"successTitle": "Succès",
+		"errorTitle": "Erreur"
 	},
 	"license": {
 		"title": "Activer la version PRO",

@@ -5,8 +5,6 @@ import utilsSettingsObj from "../settings/utilsSettings.js";
 
 const containerRoom = document.querySelector("#container-room");
 const containerBtnRooms = document.querySelector("#container-btn_rooms");
-const timer = document.querySelector("#timer-room");
-const timer2 = document.querySelector("#timer-roomNegative");
 const endTimerSound = document.querySelector("#end-timer_sound");
 const notificationSound = document.querySelector("#notification_sound");
 const ambientSound = document.querySelector("#ambient_sound");
@@ -44,10 +42,17 @@ const roomsObj = {
 			});
 		}
 
-		if (utils.dataloaded.length > 0) {
-			this.rangeValue = utils.dataloaded;
+		const rooms = Array.isArray(utils.dataloaded) ? utils.dataloaded : [];
 
-			utils.dataloaded.forEach((el) => {
+		if (rooms.length > 0) {
+			// Retirer l'éventuel message "aucune salle"
+			containerBtnRooms
+				.querySelectorAll(".home__container--noRoom")
+				.forEach((el) => el.remove());
+
+			this.rangeValue = rooms;
+
+			rooms.forEach((el) => {
 				const btn = document.createElement("button");
 				btn.classList.add("home__container--btn");
 
@@ -56,9 +61,9 @@ const roomsObj = {
 				btn.appendChild(h3);
 
 				const pTimer = this.createParagraphWithSpan(
-					`${el.hours > 0 ? el.hours + "h : " : ""}${
-						el.minutes
-					}mn : 0s`,
+					`${el.hours > 0 ? el.hours + " h " : ""}${String(
+						el.minutes,
+					).padStart(el.hours > 0 ? 2 : 1, "0")} min`,
 					window.i18n ? window.i18n.t("home.timerLabel") : "Timer : ",
 				);
 				const pNotification = this.createParagraphWithSpan(
@@ -190,12 +195,13 @@ const roomsObj = {
 			}
 		}
 
-		utils.displayTimer(
-			timer,
-			this.hours,
-			this.minutes,
-			utilsSettingsObj.isPreferenceTimer,
-			timer2,
+		// Le TimerEngine (process principal) charge la durée et la diffuse
+		// aux deux fenêtres.
+		ipcRenderer.send(
+			"timer-load",
+			this.resetHours,
+			this.resetMinutes,
+			!!utilsSettingsObj.isPreferenceTimer,
 		);
 		this.updateRangeAndSound(idOfRoom);
 
@@ -212,13 +218,6 @@ const roomsObj = {
 		}
 
 		this.loadOption();
-
-		ipcRenderer.send(
-			"reset-timer",
-			this.resetHours,
-			this.resetMinutes,
-			utilsSettingsObj.isPreferenceTimer,
-		);
 	},
 
 	loadOption() {
@@ -230,6 +229,7 @@ const roomsObj = {
 
 	updateRangeAndSound(idOfRoom) {
 		const findRoom = this.rangeValue.find((el) => el.id === idOfRoom);
+		if (!findRoom) return;
 
 		endTimerRange.value = findRoom.end_timer_volume * 100;
 		notificationRange.value = findRoom.notification_volume * 100;
@@ -252,7 +252,10 @@ const roomsObj = {
 		strong.textContent = textLabel;
 		strong.classList.add("room-label-home");
 
-		span.textContent = textValue;
+		// Nom de fichier sans extension, tiret si aucun son n'est configuré
+		span.textContent = textValue
+			? String(textValue).replace(/\.(mp3|wav|ogg|flac|m4a)$/i, "")
+			: "—";
 
 		p.appendChild(strong);
 		p.appendChild(span);

@@ -5,7 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta
 			http-equiv="Content-Security-Policy"
-			content="default-src 'self'; script-src 'self'; img-src 'self' data: file:"
+			content="default-src 'self'; script-src 'self'; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'"
 		/>
 		<link rel="stylesheet" href="../css/compilation/output.css" />
 		<title>GameMaster OS</title>
@@ -25,12 +25,17 @@
 				/>
 			</section>
 			<section class="timer2__middle">
-				<p id="timer-roomNegative" class="hidden">1h : 0m : 0s</p>
-				<p id="timer2-room" class="timer2__middle--timer">
-					1h : 0m : 0s
-				</p>
+				<p id="timer-roomNegative" class="timer2__middle--initial hidden"></p>
+				<p id="timer2-room" class="timer2__middle--timer">--:--</p>
+				<div
+					id="timer2-progress"
+					class="timer2__progress hidden"
+					aria-hidden="true"
+				>
+					<div id="timer2-progress-bar" class="timer2__progress-bar"></div>
+				</div>
 			</section>
-			<section class="timer2__message">
+			<section class="timer2__message is-empty" aria-live="polite">
 				<p id="message-received" class="message-received"></p>
 			</section>
 		</div>

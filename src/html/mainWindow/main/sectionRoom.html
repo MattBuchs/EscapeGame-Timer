@@ -73,8 +73,8 @@
         </div>
 
         <div class="timer__middle">
-            <p id="timer-roomNegative" class="hidden">1h : 0m : 0s</p>
-            <p id="timer-room">1h : 0mn : 0s</p>
+            <p id="timer-roomNegative" class="timer__middle--initial hidden"></p>
+            <p id="timer-room">--:--</p>
 
             <button
                 id="stop-alert"
@@ -102,6 +102,54 @@
                 </svg>
             </button>
         </div>
+
+        <div class="timer__controls">
+            <span id="timer-status" class="timer__status" data-status="idle"
+                >Prêt</span
+            >
+
+            <div
+                class="timer__adjust"
+                role="group"
+                data-i18n-title="room.adjustTimeTitle"
+                title="Ajouter ou retirer du temps aux joueurs"
+            >
+                <button type="button" data-adjust-minutes="-5">−5 min</button>
+                <button type="button" data-adjust-minutes="-1">−1 min</button>
+                <button type="button" data-adjust-minutes="1">+1 min</button>
+                <button type="button" data-adjust-minutes="5">+5 min</button>
+            </div>
+
+            <button
+                type="button"
+                id="btn-move-player-screen"
+                class="timer__move-screen"
+                data-i18n-title="room.movePlayerScreenTitle"
+                title="Envoyer l'écran des joueurs sur l'écran suivant"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span data-i18n="room.movePlayerScreen">Changer d'écran</span>
+            </button>
+        </div>
+
+        <p class="timer__shortcuts" data-i18n="room.shortcutsHint">
+            Raccourcis : Espace = lancer / pause · + / − = ±1 min · N =
+            notification
+        </p>
 
         <div class="timer__bottom">
             <form id="form-message">

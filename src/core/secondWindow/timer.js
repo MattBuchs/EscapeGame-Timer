@@ -1,162 +1,91 @@
+/**
+ * Fenêtre joueurs : simple afficheur de l'état diffusé par le TimerEngine
+ * (process principal). Aucun calcul de temps ici -> aucune dérive possible
+ * avec l'écran du Game Master, même après un rechargement de la fenêtre.
+ */
 const { ipcRenderer } = window.electron;
-import { displayTimer } from "../utils.js";
+import {
+	formatDuration,
+	formatTimerState,
+	getRemainingRatio,
+	getUrgencyLevel,
+} from "../timeFormat.js";
 
 const container = document.querySelector(".timer2");
 const timer = document.querySelector("#timer2-room");
-const timer2 = document.querySelector("#timer-roomNegative");
+const timerInitial = document.querySelector("#timer-roomNegative");
+const progress = document.querySelector("#timer2-progress");
+const progressBar = document.querySelector("#timer2-progress-bar");
 
-const timerObj = {
-	hours: 0,
-	minutes: 59,
-	seconds: 60,
-	loop: null,
-	isPreferenceTimer: null,
-	isPositive: true,
-	isStarted: false,
-	counter: 0,
-	isStop: false,
+const URGENCY_CLASSES = ["is-warning", "is-critical", "is-overtime"];
 
-	loadTimer(isPreferenceTimer) {
-		timer.textContent = `
-            1${isPreferenceTimer ? "h :" : " :"} 0${
-				isPreferenceTimer ? "m" : "0"
-			} : 0${isPreferenceTimer ? "s" : "0"}`;
-	},
+let lastState = null;
 
-	startTimer() {
-		container.classList.remove("photo");
+function render(state) {
+	if (!state) return;
+	const previous = lastState;
+	lastState = state;
 
-		if (this.isStop) {
-			timer.textContent = `${!this.isPositive ? "+" : ""}${
-				this.hours === 0
-					? ""
-					: `${this.hours}${this.isPreferenceTimer ? "h" : ""} : `
-			}${this.minutes < 10 && this.minutes > 0 ? "0" : ""}${
-				this.minutes
-			}${this.isPreferenceTimer ? "m" : ""} : ${
-				this.seconds < 10 ? "0" : ""
-			}${this.seconds}${this.isPreferenceTimer ? "s" : ""}`;
+	// Pause = mode "photo" : on affiche le temps passé dans la salle
+	const isPhoto = state.status === "paused";
+	container.classList.toggle("photo", isPhoto);
 
-			this.isStop = false;
-		}
+	timer.textContent = isPhoto
+		? formatDuration(
+				Math.floor(state.elapsedMs / 1000),
+				state.isPreferenceTimer,
+			)
+		: formatTimerState(state);
 
-		if (!this.isStarted) {
-			this.minutes--;
-			this.isStarted = true;
-		}
-
-		this.loop = setInterval(() => {
-			if (this.hours === 0 && this.minutes === 0 && this.seconds === 0) {
-				this.isPositive = false;
-				timer2.classList.remove("hidden");
-			}
-
-			if (this.isPositive) {
-				this.seconds--;
-
-				if (this.seconds === -1) {
-					this.minutes--;
-					this.seconds = 59;
-				}
-
-				if (this.minutes === -1) {
-					this.hours--;
-					this.minutes = 59;
-				}
-			} else {
-				this.seconds++;
-
-				if (this.seconds === 60) {
-					this.minutes++;
-					this.seconds = 0;
-				}
-
-				if (this.minutes === 60) {
-					this.hours++;
-					this.minutes = 0;
-				}
-			}
-
-			this.counter++;
-
-			timer.textContent = `${!this.isPositive ? "+" : ""}${
-				this.hours === 0
-					? ""
-					: `${this.hours}${this.isPreferenceTimer ? "h" : ""} : `
-			}${this.minutes < 10 && this.minutes > 0 ? "0" : ""}${
-				this.minutes
-			}${this.isPreferenceTimer ? "m" : ""} : ${
-				this.seconds < 10 ? "0" : ""
-			}${this.seconds}${this.isPreferenceTimer ? "s" : ""}`;
-		}, 1000);
-	},
-
-	stopTimer() {
-		clearInterval(this.loop);
-		this.isStop = true;
-		container.classList.add("photo");
-
-		const secondes = this.counter;
-		const temps = new Date();
-		temps.setTime(secondes * 1000);
-
-		timer.textContent = `${
-			temps.getHours() - 1 === 0
-				? ""
-				: `${temps.getHours() - 1}${
-						this.isPreferenceTimer ? "h" : ""
-					} : `
-		}${
-			temps.getMinutes() < 10 && temps.getMinutes() >= 0 ? "0" : ""
-		}${temps.getMinutes()}${this.isPreferenceTimer ? "m" : ""} : ${
-			temps.getSeconds() < 10 ? "0" : ""
-		}${temps.getSeconds()}${this.isPreferenceTimer ? "s" : ""}`;
-	},
-
-	resetTimer(resetHours, resetMinutes, isPreferenceTimer) {
-		clearInterval(this.loop);
-
-		this.isStarted = false;
-		this.isPositive = true;
-		this.isStop = false;
-		this.hours = resetHours;
-		this.minutes = resetMinutes;
-		this.seconds = 60;
-		this.counter = 0;
-
-		timer2.classList.add("hidden");
-		container.classList.remove("photo");
-		displayTimer(
-			timer,
-			this.hours,
-			this.minutes,
-			isPreferenceTimer,
-			timer2,
+	// Temps initial affiché au-dessus du dépassement
+	if (state.isOvertime && !isPhoto) {
+		timerInitial.textContent = formatDuration(
+			Math.round(state.initialDurationMs / 1000),
+			state.isPreferenceTimer,
 		);
-	},
-};
+		timerInitial.classList.remove("hidden");
+	} else {
+		timerInitial.classList.add("hidden");
+	}
 
-ipcRenderer.on("play-timer", () => {
-	timerObj.startTimer();
-});
+	// Niveau d'urgence (couleurs / pulsation)
+	const level = getUrgencyLevel(state);
+	URGENCY_CLASSES.forEach((cls) => container.classList.remove(cls));
+	if (level !== "normal") container.classList.add(`is-${level}`);
 
-ipcRenderer.on("stop-timer", () => {
-	timerObj.stopTimer();
-});
+	// Barre de progression
+	if (progress && progressBar) {
+		const ratio = getRemainingRatio(state);
+		progressBar.style.transform = `scaleX(${ratio})`;
+		progress.classList.toggle(
+			"hidden",
+			state.status === "idle" || state.isOvertime || isPhoto,
+		);
+	}
 
-ipcRenderer.on(
-	"reset-timer",
-	(_, resetHours, resetMinutes, isPreferenceTimer) => {
-		timerObj.resetTimer(resetHours, resetMinutes, isPreferenceTimer);
-	},
-);
+	// Petit flash quand le Game Master ajoute / retire du temps
+	if (
+		previous &&
+		previous.durationMs !== state.durationMs &&
+		previous.status !== "idle"
+	) {
+		const cls =
+			state.durationMs > previous.durationMs
+				? "time-added"
+				: "time-removed";
+		timer.classList.remove("time-added", "time-removed");
+		// Forcer le reflow pour rejouer l'animation
+		void timer.offsetWidth;
+		timer.classList.add(cls);
+	}
+}
 
-ipcRenderer.on("update-preference", (event, isPreferenceTimer) => {
-	timerObj.isPreferenceTimer = isPreferenceTimer;
-});
+ipcRenderer.on("timer-state", (_, state) => render(state));
 
-ipcRenderer.on("load-timer", (event, isPreferenceTimer) => {
-	timerObj.loadTimer(isPreferenceTimer);
-});
+// État initial (utile si la fenêtre est rechargée en pleine partie)
+ipcRenderer
+	.invoke("timer-get-state")
+	.then(render)
+	.catch((err) => console.error("Impossible de lire l'état du timer:", err));
 
-export default timerObj;
+export default { render };

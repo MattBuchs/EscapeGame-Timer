@@ -1,6 +1,11 @@
 const { ipcRenderer } = window.electron;
 import dataValidator from "../../../services/dataValidator.js";
-import { dataloaded, listSounds, writeFile } from "../../utils.js";
+import {
+	dataloaded,
+	listSounds,
+	nextRoomId,
+	writeFile,
+} from "../../utils.js";
 import { notification } from "../UI/notification.js";
 import { loadRoomsInSettings } from "./deleteRooms.js";
 import roomsObj from "./rooms.js";
@@ -179,7 +184,7 @@ const addRoomObj = {
 
 	addRoomToData(newRoom) {
 		const newData = {
-			id: `btn-room_${dataloaded.length + 1}`,
+			id: nextRoomId(),
 			name: newRoom.name,
 			end_timer_sound: newRoom.endTimerSound,
 			notification_sound: newRoom.notificationSound,

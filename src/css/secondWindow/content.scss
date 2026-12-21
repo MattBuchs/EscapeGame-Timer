@@ -148,6 +148,216 @@
 	}
 }
 
+// ===== PLAYER SCREEN - STATES =====
+// Pas de curseur sur l'écran des joueurs
+body:has(.timer2) {
+	cursor: none;
+	overflow: hidden;
+}
+
+.timer2 {
+	&__middle {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		transition:
+			border-color $transition-slow,
+			box-shadow $transition-slow;
+
+		&--initial {
+			font-family: $font-family-mono;
+			font-size: clamp(1.4rem, 2.4vw, 3rem);
+			color: $color-text-muted;
+			text-decoration: line-through;
+			opacity: 0.8;
+			margin-bottom: 1vh;
+		}
+
+		&--timer {
+			font-variant-numeric: tabular-nums;
+			transition:
+				color $transition-slow,
+				text-shadow $transition-slow;
+		}
+	}
+
+	&__progress {
+		width: 100%;
+		height: clamp(6px, 0.8vh, 12px);
+		margin-top: 3vh;
+		border-radius: $radius-full;
+		background: rgba(255, 255, 255, 0.08);
+		overflow: hidden;
+
+		&-bar {
+			width: 100%;
+			height: 100%;
+			border-radius: inherit;
+			background: linear-gradient(
+				90deg,
+				$color-primary,
+				$color-secondary
+			);
+			transform-origin: left center;
+			transition:
+				transform 1s linear,
+				background $transition-slow;
+		}
+	}
+
+	&__message {
+		transition:
+			opacity $transition-slow,
+			transform $transition-slow;
+
+		&.is-empty {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+
+		&.is-new {
+			animation: message-in 700ms cubic-bezier(0.22, 1, 0.36, 1);
+		}
+
+		p[data-size="lg"] {
+			font-size: clamp(2.4rem, 3.4vw, 6rem);
+			line-height: 1.3;
+		}
+		p[data-size="md"] {
+			font-size: clamp(2rem, 2.4vw, 4.5rem);
+		}
+		p[data-size="sm"] {
+			font-size: clamp(1.6rem, 1.8vw, 3.2rem);
+		}
+	}
+
+	// Moins de 5 minutes
+	&.is-warning {
+		.timer2__middle {
+			border-color: $color-warning;
+			box-shadow:
+				$shadow-lg,
+				0 0 40px rgba(245, 158, 11, 0.35);
+		}
+		.timer2__middle--timer {
+			color: $color-warning;
+			text-shadow: 0 0 40px rgba(245, 158, 11, 0.6);
+		}
+		.timer2__progress-bar {
+			background: $color-warning;
+		}
+	}
+
+	// Dernière minute
+	&.is-critical {
+		.timer2__middle {
+			border-color: $color-error;
+			animation: critical-glow 1s ease-in-out infinite;
+		}
+		.timer2__middle--timer {
+			color: $color-error;
+			text-shadow: 0 0 50px rgba(239, 68, 68, 0.7);
+			animation: critical-pulse 1s ease-in-out infinite;
+		}
+		.timer2__progress-bar {
+			background: $color-error;
+		}
+	}
+
+	// Temps dépassé
+	&.is-overtime {
+		.timer2__middle {
+			border-color: $color-error;
+			box-shadow:
+				$shadow-lg,
+				0 0 60px rgba(239, 68, 68, 0.45);
+		}
+		.timer2__middle--timer {
+			color: $color-error;
+			text-shadow: 0 0 40px rgba(239, 68, 68, 0.6);
+		}
+	}
+
+	// Ajout / retrait de temps par le Game Master
+	&__middle--timer.time-added {
+		animation: time-added 1.2s ease-out;
+	}
+	&__middle--timer.time-removed {
+		animation: time-removed 1.2s ease-out;
+	}
+}
+
+// En mode photo, on garde un rendu neutre (pas de rouge sur la photo souvenir)
+.timer2.photo {
+	.timer2__middle {
+		border-color: $color-primary;
+		animation: none;
+	}
+	.timer2__middle--timer {
+		color: $color-text-primary;
+		animation: none;
+	}
+}
+
+@keyframes message-in {
+	from {
+		opacity: 0;
+		transform: translateY(24px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes critical-pulse {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.04);
+	}
+}
+
+@keyframes critical-glow {
+	0%,
+	100% {
+		box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+	}
+	50% {
+		box-shadow: 0 0 70px rgba(239, 68, 68, 0.7);
+	}
+}
+
+@keyframes time-added {
+	0% {
+		color: $color-success;
+		transform: scale(1.08);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes time-removed {
+	0% {
+		color: $color-error;
+		transform: scale(0.94);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.timer2.is-critical .timer2__middle,
+	.timer2.is-critical .timer2__middle--timer,
+	.timer2__message.is-new {
+		animation: none;
+	}
+}
+
 // ===== RESPONSIVE ADJUSTMENTS =====
 @media screen and (max-width: 1120px) {
 	.timer2 {

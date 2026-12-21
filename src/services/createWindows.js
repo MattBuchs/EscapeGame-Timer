@@ -1,130 +1,187 @@
-const { BrowserWindow, screen, app } = require("electron");
+const { BrowserWindow, screen, app, shell } = require("electron");
 const path = require("path");
 const icon = path.join(__dirname, "../../public/img/AngelsGame.ico");
 const preload = path.join(__dirname, "preload.js");
 
 const isDev = !app.isPackaged;
 
-function createWindows() {
-	const displays = screen.getAllDisplays();
-	const mainScreen = screen.getPrimaryDisplay();
+const ALLOWED_EXTERNAL_PROTOCOLS = ["https:", "http:", "mailto:"];
 
-	// Fenêtre principale (Game Master) sur l'écran principal
-	const mainWindow = new BrowserWindow({
-		width: 1200,
-		height: 800,
-		x: mainScreen.bounds.x,
-		y: mainScreen.bounds.y,
-		icon,
-		webPreferences: {
-			devTools: isDev,
-			preload,
-			nodeIntegration: false,
-			contextIsolation: true,
-			sandbox: false,
-		},
-	});
-	mainWindow.setMenuBarVisibility(false);
-
-	const windows = [mainWindow];
-
-	// Créer la 2ème fenêtre sur l'écran secondaire si disponible
-	if (displays.length > 1) {
-		// Trouver le premier écran qui n'est PAS l'écran principal
-		const secondaryDisplay = displays.find((d) => d.id !== mainScreen.id);
-
-		if (secondaryDisplay) {
-			const secondWindow = new BrowserWindow({
-				width: 1200,
-				height: 800,
-				x: secondaryDisplay.bounds.x,
-				y: secondaryDisplay.bounds.y + 50,
-				icon,
-				fullscreen: true,
-				webPreferences: {
-					devTools: isDev,
-					preload,
-					nodeIntegration: false,
-					contextIsolation: true,
-					sandbox: false,
-				},
-			});
-			secondWindow.setMenuBarVisibility(false);
-			windows.push(secondWindow);
-		}
+function isSafeExternalUrl(url) {
+	try {
+		return ALLOWED_EXTERNAL_PROTOCOLS.includes(new URL(url).protocol);
+	} catch (e) {
+		return false;
 	}
-
-	windows.forEach((window, index) => {
-		// Maximise uniquement la fenêtre principale
-		if (index === 0) {
-			window.maximize();
-		}
-
-		window.loadFile(
-			index === 0
-				? "src/html/mainWindow/index.html"
-				: "src/html/secondWindow.html",
-		);
-
-		// Ouvrir les devtools
-		if (isDev) {
-			window.webContents.openDevTools();
-		}
-	});
-
-	return windows;
 }
 
-function createWindowsIf1Screen() {
+function baseWebPreferences() {
+	return {
+		devTools: isDev,
+		preload,
+		nodeIntegration: false,
+		contextIsolation: true,
+		sandbox: false,
+		// Le timer doit continuer d'être rendu même si la fenêtre est masquée
+		backgroundThrottling: false,
+	};
+}
+
+/**
+ * Empêche une page de naviguer ailleurs ou d'ouvrir des fenêtres :
+ * les liens externes partent dans le navigateur par défaut.
+ */
+function hardenWindow(win) {
+	win.webContents.setWindowOpenHandler(({ url }) => {
+		if (isSafeExternalUrl(url)) shell.openExternal(url);
+		return { action: "deny" };
+	});
+
+	win.webContents.on("will-navigate", (event, url) => {
+		if (!url.startsWith("file://")) {
+			event.preventDefault();
+			if (isSafeExternalUrl(url)) shell.openExternal(url);
+		}
+	});
+}
+
+/**
+ * Écran à utiliser pour les joueurs : le premier qui n'est pas l'écran
+ * principal, sinon l'écran principal (mode un seul écran).
+ */
+function pickPlayerDisplay(excludeId = null) {
+	const primary = screen.getPrimaryDisplay();
+	const displays = screen.getAllDisplays();
+	const candidates = displays.filter(
+		(d) => d.id !== primary.id && d.id !== excludeId,
+	);
+	return candidates[0] || displays.find((d) => d.id !== excludeId) || primary;
+}
+
+function createMainWindow() {
 	const mainScreen = screen.getPrimaryDisplay();
 
-	const window1 = new BrowserWindow({
-		width: mainScreen.workAreaSize.width,
-		height: mainScreen.workAreaSize.height,
-		x: mainScreen.bounds.x,
-		y: mainScreen.bounds.y,
-		center: true,
+	const mainWindow = new BrowserWindow({
+		width: Math.min(1400, mainScreen.workAreaSize.width),
+		height: Math.min(900, mainScreen.workAreaSize.height),
+		minWidth: 900,
+		minHeight: 600,
+		x: mainScreen.workArea.x,
+		y: mainScreen.workArea.y,
 		icon,
-		webPreferences: {
-			devTools: isDev,
-			preload,
-			nodeIntegration: false,
-			contextIsolation: true,
-			sandbox: false,
-		},
+		show: false,
+		backgroundColor: "#0f0f1e",
+		title: "GameMaster OS",
+		webPreferences: baseWebPreferences(),
+	});
+	mainWindow.setMenuBarVisibility(false);
+	hardenWindow(mainWindow);
+
+	mainWindow.once("ready-to-show", () => {
+		mainWindow.maximize();
+		mainWindow.show();
 	});
 
-	const window2 = new BrowserWindow({
-		width: 1200,
-		height: 800,
-		x: mainScreen.bounds.x,
-		y: mainScreen.bounds.y,
+	mainWindow.loadFile("src/html/mainWindow/index.html");
+	if (isDev) mainWindow.webContents.openDevTools({ mode: "detach" });
+
+	return mainWindow;
+}
+
+function createPlayerWindow() {
+	const display = pickPlayerDisplay();
+
+	const playerWindow = new BrowserWindow({
+		x: display.bounds.x,
+		y: display.bounds.y,
+		width: Math.min(1200, display.bounds.width),
+		height: Math.min(800, display.bounds.height),
+		icon,
 		fullscreen: true,
-		icon,
-		webPreferences: {
-			devTools: isDev,
-			preload,
-			nodeIntegration: false,
-			contextIsolation: true,
-			sandbox: false,
-		},
+		backgroundColor: "#000000",
+		title: "GameMaster OS - Joueurs",
+		webPreferences: baseWebPreferences(),
 	});
+	playerWindow.setMenuBarVisibility(false);
+	hardenWindow(playerWindow);
 
-	window2.loadFile("src/html/secondWindow.html");
-	window1.loadFile("src/html/mainWindow/index.html");
-	window1.setMenuBarVisibility(false);
-	window2.setMenuBarVisibility(false);
+	playerWindow.loadFile("src/html/secondWindow.html");
+	if (isDev) playerWindow.webContents.openDevTools({ mode: "detach" });
 
-	// Ouvrir les devtools
-	if (isDev) {
-		window1.webContents.openDevTools();
-		window2.webContents.openDevTools();
+	return playerWindow;
+}
+
+/**
+ * Déplace la fenêtre joueurs (plein écran) sur un écran donné.
+ */
+function movePlayerWindowToDisplay(win, display) {
+	if (!win || win.isDestroyed() || !display) return;
+
+	const wasFullScreen = win.isFullScreen();
+	const apply = () => {
+		win.setBounds({
+			x: display.bounds.x,
+			y: display.bounds.y,
+			width: Math.min(1200, display.bounds.width),
+			height: Math.min(800, display.bounds.height),
+		});
+		win.setFullScreen(true);
+	};
+
+	if (wasFullScreen) {
+		// Il faut sortir du plein écran pour changer d'écran sous Windows
+		win.once("leave-full-screen", apply);
+		win.setFullScreen(false);
+		// Filet de sécurité si l'événement n'arrive pas
+		setTimeout(() => {
+			if (!win.isDestroyed() && !win.isFullScreen()) apply();
+		}, 400);
+	} else {
+		apply();
 	}
+}
 
-	return [window1, window2];
+/**
+ * Envoie la fenêtre joueurs sur l'écran suivant (cycle entre les écrans).
+ */
+function cyclePlayerWindowDisplay(win) {
+	if (!win || win.isDestroyed()) return null;
+	const displays = screen.getAllDisplays();
+	if (displays.length < 2) return displays[0] || null;
+
+	const current = screen.getDisplayMatching(win.getBounds());
+	const index = displays.findIndex((d) => d.id === current.id);
+	const next = displays[(index + 1) % displays.length];
+	movePlayerWindowToDisplay(win, next);
+	return next;
+}
+
+/**
+ * Replace la fenêtre joueurs lorsqu'un écran est branché / débranché
+ * (fréquent en salle : vidéoprojecteur allumé après le PC).
+ */
+function watchDisplayChanges(getPlayerWindow) {
+	const relocate = (excludeId) => {
+		const win = getPlayerWindow();
+		if (!win || win.isDestroyed()) return;
+		movePlayerWindowToDisplay(win, pickPlayerDisplay(excludeId));
+	};
+
+	screen.on("display-added", () => setTimeout(() => relocate(), 500));
+	screen.on("display-removed", (_, oldDisplay) =>
+		setTimeout(() => relocate(oldDisplay.id), 500),
+	);
+}
+
+function createWindows() {
+	return [createMainWindow(), createPlayerWindow()];
 }
 
 module.exports = {
 	createWindows,
-	createWindowsIf1Screen,
+	// Conservé pour compatibilité : la logique est désormais unique
+	createWindowsIf1Screen: createWindows,
+	cyclePlayerWindowDisplay,
+	watchDisplayChanges,
+	isSafeExternalUrl,
 };

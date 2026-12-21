@@ -27,22 +27,29 @@ const INVOKE_CHANNELS = [
 	"delete-user-sound",
 	"save-custom-logo",
 	"delete-custom-logo",
+	"timer-get-state",
+	"get-current-message",
+	"player-window-next-display",
+	"get-display-count",
 ];
 
 const SYNC_CHANNELS = [
 	"get-data-path-sync",
 	"get-locales-path-sync",
 	"get-app-config-sync",
+	"get-fs-roots-sync",
 ];
 
 const SEND_CHANNELS = [
-	"play-timer",
-	"stop-timer",
-	"reset-timer",
+	"timer-load",
+	"timer-start",
+	"timer-pause",
+	"timer-toggle",
+	"timer-reset",
+	"timer-adjust",
 	"send-message",
 	"clear-message",
 	"update-preference",
-	"load-timer",
 	"change-theme",
 	"language-changed",
 	"update-logo-visibility",
@@ -52,13 +59,10 @@ const SEND_CHANNELS = [
 ];
 
 const RECEIVE_CHANNELS = [
-	"play-timer",
-	"stop-timer",
-	"reset-timer",
+	"timer-state",
+	"timer-expired",
 	"send-message",
 	"clear-message",
-	"update-preference",
-	"load-timer",
 	"change-theme",
 	"language-changed",
 	"logo-visibility-updated",
@@ -71,6 +75,35 @@ function assertChannel(list, channel) {
 		throw new Error(`IPC channel not allowed: ${channel}`);
 	}
 }
+
+// --- Accès disque limité ---
+// Le renderer ne peut lire que dans les dossiers de l'application et écrire
+// que dans le dossier des données utilisateur. Un script injecté ne peut donc
+// plus lire ou modifier n'importe quel fichier du PC.
+const fsRoots = ipcRenderer.sendSync("get-fs-roots-sync") || {
+	writable: [],
+	readable: [],
+};
+const normalize = (p) => path.resolve(String(p)).toLowerCase();
+const isInside = (p, roots) => {
+	const target = normalize(p);
+	return roots.some((root) => {
+		const base = normalize(root);
+		return target === base || target.startsWith(base + path.sep);
+	});
+};
+const assertReadable = (p) => {
+	if (!isInside(p, [...fsRoots.writable, ...fsRoots.readable])) {
+		throw new Error(`Read access denied: ${p}`);
+	}
+	return p;
+};
+const assertWritable = (p) => {
+	if (!isInside(p, fsRoots.writable)) {
+		throw new Error(`Write access denied: ${p}`);
+	}
+	return p;
+};
 
 contextBridge.exposeInMainWorld("electron", {
 	ipcRenderer: {
@@ -91,22 +124,28 @@ contextBridge.exposeInMainWorld("electron", {
 			ipcRenderer.on(channel, listener);
 		},
 		removeListener: (channel, listener) => {
+			assertChannel(RECEIVE_CHANNELS, channel);
 			ipcRenderer.removeListener(channel, listener);
 		},
 	},
 	shell: {
-		openExternal: (url) => shell.openExternal(url),
+		openExternal: (url) => {
+			// Seuls les liens web / mail peuvent être ouverts depuis le renderer
+			if (/^(https?:|mailto:)/i.test(String(url))) {
+				return shell.openExternal(url);
+			}
+			return Promise.reject(new Error("URL not allowed"));
+		},
 	},
 	fs: {
-		existsSync: (p) => fs.existsSync(p),
-		readFileSync: (p, options) => fs.readFileSync(p, options),
-		writeFileSync: (p, data, options) => fs.writeFileSync(p, data, options),
-		readdirSync: (p) => fs.readdirSync(p),
-		readdir: (p, callback) => fs.readdir(p, callback),
-		statSync: (p) => fs.statSync(p),
-		copyFileSync: (src, dest) => fs.copyFileSync(src, dest),
-		unlinkSync: (p) => fs.unlinkSync(p),
-		mkdirSync: (p, options) => fs.mkdirSync(p, options),
+		existsSync: (p) => isInside(p, [...fsRoots.writable, ...fsRoots.readable]) && fs.existsSync(p),
+		readFileSync: (p, options) => fs.readFileSync(assertReadable(p), options),
+		readdirSync: (p) => fs.readdirSync(assertReadable(p)),
+		writeFileSync: (p, data, options) =>
+			fs.writeFileSync(assertWritable(p), data, options),
+		renameSync: (src, dest) =>
+			fs.renameSync(assertWritable(src), assertWritable(dest)),
+		mkdirSync: (p, options) => fs.mkdirSync(assertWritable(p), options),
 	},
 	path: {
 		join: (...segments) => path.join(...segments),
@@ -124,10 +163,5 @@ contextBridge.exposeInMainWorld("electron", {
 		createHmac: (algo, key) => crypto.createHmac(algo, key),
 		createHash: (algo) => crypto.createHash(algo),
 		timingSafeEqual: (a, b) => crypto.timingSafeEqual(a, b),
-		createCipheriv: (...cipherArgs) => crypto.createCipheriv(...cipherArgs),
-		createDecipheriv: (...cipherArgs) =>
-			crypto.createDecipheriv(...cipherArgs),
-		scryptSync: (...scryptArgs) => crypto.scryptSync(...scryptArgs),
-		randomBytes: (size) => crypto.randomBytes(size),
 	},
 });

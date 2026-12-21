@@ -60,7 +60,14 @@ const notificationObj = {
         p.classList.add("notification__content--paragraph");
 
         const color = tag === "success" ? "#2bde3f" : "#fd3f3f";
-        const title = tag === "success" ? "Succès" : "Erreur";
+        const translate = (key, fallback) => {
+            const value = window.i18n ? window.i18n.t(key) : key;
+            return typeof value === "string" && value !== key ? value : fallback;
+        };
+        const title =
+            tag === "success"
+                ? translate("common.successTitle", "Succès")
+                : translate("common.errorTitle", "Erreur");
         const src =
             tag === "success"
                 ? "../../../public/img/check.svg"

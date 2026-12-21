@@ -1,5 +1,9 @@
 const { ipcRenderer } = window.electron;
-import { dataloaded, writeFile } from "../../utils.js";
+import utils, { writeFile } from "../../utils.js";
+
+// Toujours relire la donnée courante : l'export "dataloaded" est une copie
+// figée au chargement du module (vide s'il n'y avait aucune salle).
+const getRooms = () => (Array.isArray(utils.dataloaded) ? utils.dataloaded : []);
 import { notification } from "../UI/notification.js";
 
 // const inputColor = document.querySelector("#update-color");
@@ -14,9 +18,14 @@ const utilsSettingsObj = {
 	init() {
 		const licenseManager = window.licenseManager;
 
-		this.isPreferenceTimer = dataloaded[0]?.isPreferenceTimer;
+		const settingsManager = window.settingsManager;
+		const savedPreference = settingsManager
+			? settingsManager.get("preferenceTimer")
+			: undefined;
+		this.isPreferenceTimer = !!(
+			getRooms()[0]?.isPreferenceTimer ?? savedPreference
+		);
 		ipcRenderer.send("update-preference", this.isPreferenceTimer);
-		ipcRenderer.send("load-timer", this.isPreferenceTimer);
 
 		if (this.isPreferenceTimer) inputsRadio[0].checked = true;
 		else inputsRadio[1].checked = true;
@@ -71,10 +80,11 @@ const utilsSettingsObj = {
 		if (input.value === "true") value = true;
 		if (input.value === "false") value = false;
 
-		if (dataloaded[0].isPreferenceTimer === value) return;
+		if (this.isPreferenceTimer === value) return;
 
+		const rooms = getRooms();
 		this.isPreferenceTimer = value;
-		dataloaded.forEach((obj) => {
+		rooms.forEach((obj) => {
 			obj.isPreferenceTimer = value;
 		});
 
@@ -86,7 +96,7 @@ const utilsSettingsObj = {
 
 		ipcRenderer.send("update-preference", this.isPreferenceTimer);
 
-		writeFile(dataloaded);
+		writeFile(rooms);
 	},
 };
 

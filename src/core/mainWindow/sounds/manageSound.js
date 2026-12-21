@@ -72,14 +72,20 @@ const manageSoundObj = {
 	},
 
 	startNotificationSound() {
-		this.notificationSound.play();
+		clearTimeout(this.notificationTimeout);
+		// Rejouer depuis le début si on clique plusieurs fois
+		this.notificationSound.currentTime = 0;
+		this.notificationSound.play().catch((err) => {
+			console.error("Lecture de la notification impossible:", err);
+		});
 
-		if (this.notificationSound.duration > 6) {
-			setTimeout(() => {
+		// Les notifications longues sont coupées au bout de 6 secondes
+		this.notificationTimeout = setTimeout(() => {
+			if (this.notificationSound.duration > 6) {
 				this.notificationSound.pause();
 				this.notificationSound.currentTime = 0;
-			}, 6000);
-		}
+			}
+		}, 6000);
 	},
 
 	startAmbientSound() {
@@ -96,17 +102,11 @@ const manageSoundObj = {
 			return;
 		}
 
-		this.ambientSound.play();
-
-		// Loop the sound
-		this.ambientSound.addEventListener(
-			"ended",
-			function () {
-				this.currentTime = 0;
-				this.play();
-			},
-			false,
-		);
+		// Boucle native (avant : un listener "ended" était ajouté à chaque clic)
+		this.ambientSound.loop = true;
+		this.ambientSound.play().catch((err) => {
+			console.error("Lecture du son ambiant impossible:", err);
+		});
 
 		this.btnStopAmbientSound.classList.remove("hidden");
 		this.btnAmbientSound.classList.add("hidden");
