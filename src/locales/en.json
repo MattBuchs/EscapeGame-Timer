@@ -10,7 +10,10 @@
 		"controlRoom": "Control",
 		"addPhrase": "Add a phrase",
 		"volume": "Volumes",
-		"editRoom": "Edit room"
+		"editRoom": "Edit room",
+		"zoomIn": "Zoom in (Ctrl +)",
+		"zoomOut": "Zoom out (Ctrl −)",
+		"zoomReset": "Normal size (Ctrl 0)"
 	},
 	"update": {
 		"newVersionAvailable": "New version available!",
@@ -97,7 +100,9 @@
 		"deleteLogo": "Delete",
 		"customTheme": {
 			"resetConfirm": "Do you really want to reset the theme to default values?"
-		}
+		},
+		"displaySize": "Display size",
+		"displaySizeHint": "Enlarges all text in this window for easier reading. The player screen is not affected. Shortcuts: Ctrl + / Ctrl − / Ctrl 0."
 	},
 	"updateRoom": {
 		"title": "Update Timer",

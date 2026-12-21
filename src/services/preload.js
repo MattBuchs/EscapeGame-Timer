@@ -4,7 +4,7 @@
  * full Node integration (require, fs, child_process, etc. would otherwise
  * be reachable from any page script, including an injected/XSS one).
  */
-const { contextBridge, ipcRenderer, shell } = require("electron");
+const { contextBridge, ipcRenderer, shell, webFrame } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -68,6 +68,7 @@ const RECEIVE_CHANNELS = [
 	"logo-visibility-updated",
 	"custom-logo-updated",
 	"download-progress",
+	"ui-zoom-step",
 ];
 
 function assertChannel(list, channel) {
@@ -106,6 +107,15 @@ const assertWritable = (p) => {
 };
 
 contextBridge.exposeInMainWorld("electron", {
+	// Zoom de l'interface (fenêtre Game Master), borné à 80 % – 160 %
+	zoom: {
+		get: () => webFrame.getZoomFactor(),
+		set: (factor) => {
+			const value = Math.min(1.6, Math.max(0.8, Number(factor) || 1));
+			webFrame.setZoomFactor(value);
+			return value;
+		},
+	},
 	ipcRenderer: {
 		invoke: (channel, ...args) => {
 			assertChannel(INVOKE_CHANNELS, channel);

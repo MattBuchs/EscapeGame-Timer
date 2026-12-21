@@ -10,7 +10,10 @@
 		"controlRoom": "Pilotage",
 		"addPhrase": "Ajouter une phrase",
 		"volume": "Volumes",
-		"editRoom": "Modifier la salle"
+		"editRoom": "Modifier la salle",
+		"zoomIn": "Agrandir l'affichage (Ctrl +)",
+		"zoomOut": "Réduire l'affichage (Ctrl −)",
+		"zoomReset": "Taille normale (Ctrl 0)"
 	},
 	"update": {
 		"newVersionAvailable": "Nouvelle version disponible !",
@@ -97,7 +100,9 @@
 		"deleteLogo": "Supprimer",
 		"customTheme": {
 			"resetConfirm": "Voulez-vous vraiment réinitialiser le thème aux valeurs par défaut ?"
-		}
+		},
+		"displaySize": "Taille de l'affichage",
+		"displaySizeHint": "Agrandit tout le texte de cette fenêtre pour une lecture plus confortable. L'écran joueurs n'est pas modifié. Raccourcis : Ctrl + / Ctrl − / Ctrl 0."
 	},
 	"updateRoom": {
 		"title": "Modifier le Timer",

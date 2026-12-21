@@ -31,6 +31,7 @@ import timerObj from "./timer/timer.js";
 // Fix resource paths for production
 import "../resourcePathFixer.js";
 import "./UI/rangeFill.js";
+import { initZoom } from "./UI/zoom.js";
 import {
 	applyCustomTheme,
 	closeCustomThemeEditor,
@@ -207,3 +208,6 @@ if (typeof window.initLogoAdapter === "function") {
 
 // Initialisation de l'info pour la fenêtre secondaire
 initSecondWindowInfo();
+
+// Zoom de l'interface (confort de lecture)
+initZoom();

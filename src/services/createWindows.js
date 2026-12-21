@@ -58,6 +58,32 @@ function pickPlayerDisplay(excludeId = null) {
 	return candidates[0] || displays.find((d) => d.id !== excludeId) || primary;
 }
 
+// Ctrl + / Ctrl − / Ctrl 0 : zoom de l'interface Game Master.
+// Intercepté ici pour passer avant les raccourcis du menu par défaut ; le
+// renderer applique le zoom et le mémorise dans les réglages.
+// "à" : touche 0 d'un clavier AZERTY
+const ZOOM_BY_KEY = { "+": 1, "=": 1, "-": -1, "_": -1, 0: 0, "à": 0 };
+const ZOOM_BY_CODE = {
+	NumpadAdd: 1,
+	Equal: 1,
+	NumpadSubtract: -1,
+	Minus: -1,
+	Digit0: 0,
+	Numpad0: 0,
+};
+
+function forwardZoomShortcuts(win) {
+	win.webContents.on("before-input-event", (event, input) => {
+		if (input.type !== "keyDown" || input.alt) return;
+		if (!(input.control || input.meta)) return;
+		const step =
+			input.key in ZOOM_BY_KEY ? ZOOM_BY_KEY[input.key] : ZOOM_BY_CODE[input.code];
+		if (step === undefined) return;
+		event.preventDefault();
+		if (!win.isDestroyed()) win.webContents.send("ui-zoom-step", step);
+	});
+}
+
 function createMainWindow() {
 	const mainScreen = screen.getPrimaryDisplay();
 
@@ -76,6 +102,7 @@ function createMainWindow() {
 	});
 	mainWindow.setMenuBarVisibility(false);
 	hardenWindow(mainWindow);
+	forwardZoomShortcuts(mainWindow);
 
 	mainWindow.once("ready-to-show", () => {
 		mainWindow.maximize();
