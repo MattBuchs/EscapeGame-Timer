@@ -25,6 +25,8 @@ body.player-body {
 	height: 100vh;
 	display: grid;
 	grid-template-rows: auto 1fr auto;
+	// Colonne bornée à l'écran : un contenu trop large ne doit pas décentrer le reste
+	grid-template-columns: minmax(0, 1fr);
 	justify-items: center;
 	align-items: center;
 	padding: 4vh 6vw 5vh;
@@ -86,6 +88,9 @@ body.player-body {
 			font-weight: 600;
 			line-height: 0.9;
 			letter-spacing: -0.03em;
+			// compense l'espacement négatif après le dernier chiffre (centrage optique)
+			padding-right: 0.03em;
+			text-align: center;
 			font-variant-numeric: tabular-nums;
 			white-space: nowrap;
 			color: var(--player-state);

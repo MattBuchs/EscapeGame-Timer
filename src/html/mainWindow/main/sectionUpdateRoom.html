@@ -123,90 +123,106 @@
 	</div>
 </form>
 
-<form id="delete-phrase" class="deleteRoom">
-	<div>
-		<label
-			class="deleteRoom__label"
-			for="select-delete_phrase"
-			data-i18n="updateRoom.phraseToDelete"
-			>Phrase à supprimer :
-		</label>
-		<select
-			class="deleteRoom__select"
-			name="delete_phrase"
-			id="select-delete_phrase"
-		>
-			<option value="" data-i18n="updateRoom.choosePhraseToDelete">
-				Choisir la phrase à supprimer
-			</option>
-		</select>
-	</div>
+<section class="phrases-manage">
+	<header class="phrases-manage__header">
+		<h3 data-i18n="updateRoom.phrasesTitle">Phrases de la salle</h3>
+		<p data-i18n="updateRoom.phrasesSubtitle">
+			Changez la catégorie ou le favori d'une phrase enregistrée, ou
+			supprimez-la.
+		</p>
+	</header>
+	<div class="phrases-manage__grid">
+		<form id="edit-phrase" class="editPhrase phrase-card">
+			<h4 class="phrase-card__title" data-i18n="updateRoom.editTitle">
+				Modifier une phrase
+			</h4>
+			<div>
+				<label
+					class="editPhrase__label"
+					for="select-edit_phrase"
+					data-i18n="updateRoom.phraseToEdit"
+					>Phrase à modifier :
+				</label>
+				<select
+					class="editPhrase__select"
+					name="edit_phrase"
+					id="select-edit_phrase"
+				>
+					<option value="" data-i18n="updateRoom.editExistingPhrase">
+						Éditer une phrase existante
+					</option>
+				</select>
+			</div>
 
-	<button
-		type="submit"
-		class="deleteRoom__validate"
-		data-i18n="updateRoom.validate"
-	>
-		Valider
-	</button>
-</form>
+			<div id="edit-phrase-form" class="editPhrase__form hidden">
+				<label for="edit-phrase-category" data-i18n="updateRoom.category"
+					>Catégorie :</label
+				>
+				<input
+					type="text"
+					id="edit-phrase-category"
+					class="editPhrase__input"
+					list="edit-phrase-categories-list"
+					data-i18n-placeholder="updateRoom.editCategoryPlaceholder"
+					placeholder="Modifier la catégorie..."
+					autocomplete="off"
+				/>
+				<datalist id="edit-phrase-categories-list">
+					<!-- Options ajoutées dynamiquement par JS -->
+				</datalist>
 
-<form id="edit-phrase" class="editPhrase">
-	<div>
-		<label
-			class="editPhrase__label"
-			for="select-edit_phrase"
-			data-i18n="updateRoom.phraseToEdit"
-			>Phrase à modifier :
-		</label>
-		<select
-			class="editPhrase__select"
-			name="edit_phrase"
-			id="select-edit_phrase"
-		>
-			<option value="" data-i18n="updateRoom.editExistingPhrase">
-				Éditer une phrase existante
-			</option>
-		</select>
-	</div>
+				<div class="editPhrase__icons-container">
+					<label data-i18n="updateRoom.availableIcons"
+						>Icônes disponibles :</label
+					>
+					<div id="edit-category-icons" class="editPhrase__icons"></div>
+				</div>
 
-	<div id="edit-phrase-form" class="editPhrase__form hidden">
-		<label for="edit-phrase-category" data-i18n="updateRoom.category"
-			>Catégorie :</label
-		>
-		<input
-			type="text"
-			id="edit-phrase-category"
-			class="editPhrase__input"
-			list="edit-phrase-categories-list"
-			data-i18n-placeholder="updateRoom.editCategoryPlaceholder"
-			placeholder="Modifier la catégorie..."
-			autocomplete="off"
-		/>
-		<datalist id="edit-phrase-categories-list">
-			<!-- Options ajoutées dynamiquement par JS -->
-		</datalist>
+				<label class="editPhrase__favorite-label">
+					<input type="checkbox" id="edit-phrase-favorite" />
+					<span data-i18n="updateRoom.markAsFavorite"
+						>⭐ Marquer comme favori</span
+					>
+				</label>
 
-		<div class="editPhrase__icons-container">
-			<label data-i18n="updateRoom.availableIcons"
-				>Icônes disponibles :</label
+				<button
+					type="submit"
+					class="editPhrase__validate"
+					data-i18n="updateRoom.save"
+				>
+					Enregistrer
+				</button>
+			</div>
+		</form>
+		<form id="delete-phrase" class="deleteRoom phrase-card">
+			<h4 class="phrase-card__title" data-i18n="updateRoom.deleteTitle">
+				Supprimer une phrase
+			</h4>
+			<div>
+				<label
+					class="deleteRoom__label"
+					for="select-delete_phrase"
+					data-i18n="updateRoom.phraseToDelete"
+					>Phrase à supprimer :
+				</label>
+				<select
+					class="deleteRoom__select"
+					name="delete_phrase"
+					id="select-delete_phrase"
+				>
+					<option value="" data-i18n="updateRoom.choosePhraseToDelete">
+						Choisir la phrase à supprimer
+					</option>
+				</select>
+			</div>
+
+			<button
+				type="submit"
+				class="deleteRoom__validate"
+				data-i18n="updateRoom.validate"
 			>
-			<div id="edit-category-icons" class="editPhrase__icons"></div>
-		</div>
-
-		<label class="editPhrase__favorite-label">
-			<input type="checkbox" id="edit-phrase-favorite" />
-			<span data-i18n="updateRoom.markAsFavorite"
-				>⭐ Marquer comme favori</span
-			>
-		</label>
-
-		<button
-			type="submit"
-			class="editPhrase__validate"
-			data-i18n="updateRoom.save"
-		>
-			Enregistrer
-		</button>
+				Valider
+			</button>
+		</form>
 	</div>
-</form>
+</section>

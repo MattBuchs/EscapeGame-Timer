@@ -125,26 +125,34 @@ const utils = {
 	},
 
 	listSounds(soundDirectories) {
+		// Plusieurs dossiers alimentent la même liste (sons fournis + sons
+		// importés) : on vide chaque liste une seule fois, AVANT de la remplir.
+		// Avant, le 2e dossier effaçait les sons du 1er et la liste restait vide.
+		const listIds = [...new Set(soundDirectories.map((d) => d.listId))];
+		listIds.forEach((listId) => {
+			document
+				.querySelectorAll(`${listId} .recover-sound`)
+				.forEach((el) => el.remove());
+		});
+
+		const seen = new Map(listIds.map((id) => [id, new Set()]));
+
 		soundDirectories.forEach((directory) => {
-			const soundOption = document.querySelectorAll(
-				`${directory.listId} .recover-sound`,
-			);
-
-			if (soundOption.length > 0) {
-				soundOption.forEach((el) => {
-					el.remove();
-				});
-			}
-
 			const listElement = document.querySelector(directory.listId);
+			if (!listElement) return;
 			let soundFiles = [];
 			try {
-				soundFiles = fs.readdirSync(directory.path);
+				soundFiles = fs
+					.readdirSync(directory.path)
+					.filter((name) => /\.(mp3|wav|ogg|m4a)$/i.test(name));
 			} catch (error) {
 				soundFiles = [];
 			}
 
 			soundFiles.forEach((fileName) => {
+				// Un même nom dans les deux dossiers n'apparaît qu'une fois
+				if (seen.get(directory.listId).has(fileName)) return;
+				seen.get(directory.listId).add(fileName);
 				const option = document.createElement("option");
 				option.textContent = fileName;
 				option.value = fileName;

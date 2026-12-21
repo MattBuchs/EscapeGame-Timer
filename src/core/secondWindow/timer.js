@@ -22,6 +22,26 @@ const URGENCY_CLASSES = ["is-warning", "is-critical", "is-overtime"];
 
 let lastState = null;
 
+// Le chrono doit toujours tenir sur la largeur de l'écran, quel que soit le
+// format ("05 : 00", "1 : 00 : 00", "1h : 00m : 00s"...). Les chiffres étant à
+// chasse fixe, la largeur ne change qu'avec le nombre de caractères : on ne
+// recalcule la taille qu'à ce moment-là (et au redimensionnement).
+let fittedLength = -1;
+function fitTimer(force = false) {
+	const length = timer.textContent.length;
+	if (!force && length === fittedLength) return;
+	fittedLength = length;
+
+	timer.style.fontSize = "";
+	const available = timer.parentElement.clientWidth;
+	const needed = timer.scrollWidth;
+	if (available > 0 && needed > available) {
+		const base = parseFloat(getComputedStyle(timer).fontSize);
+		timer.style.fontSize = `${Math.floor((base * available * 0.97) / needed)}px`;
+	}
+}
+window.addEventListener("resize", () => fitTimer(true));
+
 function render(state) {
 	if (!state) return;
 	const previous = lastState;
@@ -37,6 +57,7 @@ function render(state) {
 				state.isPreferenceTimer,
 			)
 		: formatTimerState(state);
+	fitTimer();
 
 	// Temps initial affiché au-dessus du dépassement
 	if (state.isOvertime && !isPhoto) {

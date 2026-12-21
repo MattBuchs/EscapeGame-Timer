@@ -102,11 +102,8 @@ const updateRoomObj = {
 		const roomValue = dataloaded[indexRoom];
 
 		nameInput.value = roomValue.name;
-		timerInput.value = `${
-			roomValue.hours > 10 ? roomValue.hours : "0" + roomValue.hours
-		}:${
-			roomValue.minutes > 10 ? roomValue.minutes : "0" + roomValue.minutes
-		}`;
+		const pad = (n) => String(Number(n) || 0).padStart(2, "0");
+		timerInput.value = `${pad(roomValue.hours)}:${pad(roomValue.minutes)}`;
 
 		updateAlarmSoundList.value = roomValue.end_timer_sound;
 		updateAmbientSoundList.value = roomValue.ambient_sound;

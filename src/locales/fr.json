@@ -127,7 +127,11 @@
 		"editCategoryPlaceholder": "Modifier la catégorie...",
 		"availableIcons": "Icônes disponibles :",
 		"markAsFavorite": "⭐ Marquer comme favori",
-		"save": "Enregistrer"
+		"save": "Enregistrer",
+		"phrasesTitle": "Phrases de la salle",
+		"phrasesSubtitle": "Changez la catégorie ou le favori d'une phrase enregistrée, ou supprimez-la.",
+		"editTitle": "Modifier une phrase",
+		"deleteTitle": "Supprimer une phrase"
 	},
 	"room": {
 		"start": "Commencer",

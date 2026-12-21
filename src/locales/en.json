@@ -127,7 +127,11 @@
 		"editCategoryPlaceholder": "Edit category...",
 		"availableIcons": "Available icons:",
 		"markAsFavorite": "⭐ Mark as favorite",
-		"save": "Save"
+		"save": "Save",
+		"phrasesTitle": "Room phrases",
+		"phrasesSubtitle": "Change the category or favorite status of a saved phrase, or delete it.",
+		"editTitle": "Edit a phrase",
+		"deleteTitle": "Delete a phrase"
 	},
 	"room": {
 		"start": "Start",

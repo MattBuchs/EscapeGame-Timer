@@ -5579,6 +5579,7 @@ body.player-body {
   height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-items: center;
   padding: 4vh 6vw 5vh;
@@ -5622,6 +5623,8 @@ body.player-body {
   font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.03em;
+  padding-right: 0.03em;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--player-state);
@@ -5925,10 +5928,12 @@ kbd {
   transition: none;
 }
 #app #header-load.header .header__logo {
-  padding: 4px 10px 22px;
+  padding: 4px 0 22px;
   margin: 0;
   width: auto !important;
-  justify-content: flex-start;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 #app #header-load.header .header__logo img {
   width: 148px !important;
@@ -8233,6 +8238,202 @@ body[data-theme=light] #app .settingsRooms__section--drop img {
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
+}
+
+#app .addTimer.updateTimer {
+  min-height: 0;
+  padding-bottom: 24px;
+}
+
+#app .phrases-manage {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad-x) 64px;
+}
+
+#app .phrases-manage__header {
+  margin: 8px 0 16px;
+}
+#app .phrases-manage__header h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text);
+}
+#app .phrases-manage__header p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+#app .phrases-manage__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  #app .phrases-manage__grid {
+    grid-template-columns: 1fr;
+  }
+}
+#app .phrase-card {
+  width: auto;
+  margin: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+#app .phrase-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-1);
+}
+#app .phrase-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#app .phrase-card label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+#app .phrase-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#app .phrase-card__title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+#app .deleteRoom.phrase-card .phrase-card__title::before {
+  background: var(--danger);
+}
+
+#app .deleteRoom__select,
+#app .editPhrase__select {
+  height: 44px;
+  background-color: var(--surface-2, color-mix(in srgb, var(--text) 4%, transparent));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  box-shadow: none;
+  color: var(--text);
+}
+
+#app .deleteRoom__validate {
+  align-self: flex-start;
+  height: 44px;
+  min-width: 0;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--danger);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+  text-shadow: none;
+}
+#app .deleteRoom__validate:hover {
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+  box-shadow: none;
+  transform: none;
+}
+
+#app .editPhrase__form {
+  gap: 10px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+#app .editPhrase__form > label {
+  margin: 0;
+}
+
+#app .editPhrase__input {
+  height: 44px;
+  border-radius: var(--r-sm);
+  box-shadow: none;
+}
+#app .editPhrase__input:hover, #app .editPhrase__input:focus {
+  box-shadow: none;
+}
+
+#app .editPhrase__icons-container label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+#app .editPhrase__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 6px;
+  max-height: 120px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--bg-deep) 40%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+#app .editPhrase__icons .category-icon-btn {
+  min-width: 0;
+  height: 36px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+#app .editPhrase__icons .category-icon-btn:hover {
+  transform: none;
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+#app .editPhrase__favorite-label {
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+}
+#app .editPhrase__favorite-label span {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+#app .editPhrase__validate {
+  align-self: flex-start;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: none;
+  text-shadow: none;
+}
+#app .editPhrase__validate:hover {
+  background: var(--accent-strong);
+  transform: none;
+  box-shadow: none;
 }
 
 * {
