@@ -105,7 +105,7 @@ const addRoomObj = {
 					this.ambientSoundList.disabled = true;
 					this.ambientSoundList.parentElement.style.opacity = "0.5";
 					this.ambientSoundList.parentElement.title =
-						"🔒 Version PRO/BUISNESS requise";
+						"🔒 Version PRO/BUSINESS requise";
 					this.ambientSoundList.title =
 						"🔒 Disponible en version PRO/BUSINESS";
 					this.ambientSoundList.value = "";

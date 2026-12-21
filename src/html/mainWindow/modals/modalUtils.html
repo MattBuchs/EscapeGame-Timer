@@ -1,7 +1,7 @@
 <section id="request-reset" class="modal hidden">
     <div class="modal__confirm">
         <p data-i18n="modal.resetConfirm.message">
-            Êtes-vous sûr de vouloir rénitialiser le timer ?
+            Réinitialiser le timer ? Il repartira de sa durée initiale.
         </p>
         <div>
             <button
@@ -9,14 +9,14 @@
                 class="modal__confirm--reset"
                 data-i18n="modal.resetConfirm.yes"
             >
-                Oui
+                Réinitialiser
             </button>
             <button
                 id="cancel_reset"
                 class="modal__confirm--cancel"
                 data-i18n="modal.resetConfirm.no"
             >
-                Non
+                Annuler
             </button>
         </div>
     </div>
@@ -25,19 +25,18 @@
 <section id="modal-check_exit_timer" class="modal hidden">
     <div id="modal-check_exit_timer__content" class="modal__exit">
         <p class="modal__exit--paragraph" data-i18n="modal.exitConfirm.message">
-            Êtes-vous sur de vouloir quitter, le timer et toujours en cours et
-            sera donc rénitialiser.
+            Quitter la salle ? Le timer est en cours : il sera réinitialisé.
         </p>
 
         <div class="modal__exit--btn">
             <button id="exit-modal_timer" data-i18n="modal.exitConfirm.quit">
-                Quitter
+                Quitter la salle
             </button>
             <button
                 id="cancel-check_exit_timer"
                 data-i18n="modal.exitConfirm.cancel"
             >
-                Annuler
+                Rester
             </button>
         </div>
         <button id="close-check_exit_timer" class="modal__exit--close">

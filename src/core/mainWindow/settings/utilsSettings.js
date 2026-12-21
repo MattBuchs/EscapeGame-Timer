@@ -35,7 +35,7 @@ const utilsSettingsObj = {
 			inputsRadio.forEach((input) => {
 				input.disabled = true;
 				input.parentElement.style.opacity = "0.5";
-				input.parentElement.title = "🔒 Version PRO/BUISNESS requise";
+				input.parentElement.title = "🔒 Version PRO/BUSINESS requise";
 			});
 		}
 
@@ -55,7 +55,7 @@ const utilsSettingsObj = {
 
 				await this.updatePreferenceTimer(input);
 				notification(
-					"La préférence du timer à été pris en compte.",
+					"La préférence du timer a été pris en compte.",
 					"success",
 				);
 			});

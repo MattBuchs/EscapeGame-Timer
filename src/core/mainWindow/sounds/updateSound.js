@@ -89,7 +89,7 @@ const updateSoundObj = {
         roomsObj.rangeValue[index].notification_volume = notificationCalc;
         roomsObj.rangeValue[index].ambient_volume = ambientCalc;
 
-        notification("Le volume à été modifié.", "success");
+        notification("Le volume a été modifié.", "success");
     },
 
     percentageUpdate(range, index) {

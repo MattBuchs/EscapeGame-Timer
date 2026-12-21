@@ -154,9 +154,10 @@ function createThemeSelectorUI() {
 
 		const button = document.createElement("button");
 		button.setAttribute("data-theme", themeKey);
-		button.className = `theme-option ${
-			currentTheme === themeKey ? "active" : ""
-		}${isLocked ? "locked" : ""}`;
+		button.className = ["theme-option", currentTheme === themeKey && "active", isLocked && "locked"]
+			.filter(Boolean)
+			.join(" ");
+		button.type = "button";
 		button.title = isLocked
 			? `🔒 Version PRO/BUSINESS requise`
 			: `Appliquer le thème ${THEMES[themeKey].name}`;
@@ -169,13 +170,27 @@ function createThemeSelectorUI() {
 		nameSpan.className = "theme-name";
 		nameSpan.textContent = THEMES[themeKey].name;
 
-		button.appendChild(iconSpan);
-		button.appendChild(nameSpan);
+		// Mini aperçu dans les couleurs du thème (les variables du thème
+		// s'appliquent au bouton grâce à son attribut data-theme)
+		const preview = document.createElement("span");
+		preview.className = "theme-preview";
+		preview.setAttribute("aria-hidden", "true");
+		for (const part of ["side", "title", "line", "accent"]) {
+			const el = document.createElement("span");
+			el.className = `theme-preview__${part}`;
+			preview.appendChild(el);
+		}
+
+		const label = document.createElement("span");
+		label.className = "theme-label";
+		label.append(iconSpan, nameSpan);
+
+		button.append(preview, label);
 
 		if (isLocked) {
 			const proBadge = document.createElement("span");
-			proBadge.className = "pro-badge";
-			proBadge.textContent = "🔒";
+			proBadge.className = "theme-lock";
+			proBadge.textContent = "PRO";
 			button.appendChild(proBadge);
 		}
 
@@ -191,8 +206,8 @@ function createThemeSelectorUI() {
 			// Vérifier si le thème est verrouillé
 			if (button.classList.contains("locked")) {
 				notification(
-					"🔒 Ce thème est est indisponible. Passez à la version PRO/BUISNESS pour débloquer tous les thèmes !",
-					"error",
+					"Ce thème est réservé aux versions PRO et BUSINESS.",
+					"warning",
 				);
 				return;
 			}

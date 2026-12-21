@@ -261,3 +261,453 @@
 #app .settingsRooms__section {
 	position: relative;
 }
+
+// ---------------------------------------------------------------
+// Curseurs (volumes) : piste remplie jusqu'à la valeur (--fill posé en JS)
+// ---------------------------------------------------------------
+#app input[type="range"] {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 22px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	cursor: pointer;
+
+	&::-webkit-slider-runnable-track {
+		height: 6px;
+		border-radius: 999px;
+		background: linear-gradient(
+			to right,
+			var(--accent) 0 var(--fill, 50%),
+			color-mix(in srgb, var(--text) 14%, transparent) var(--fill, 50%) 100%
+		);
+	}
+
+	&::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 18px;
+		height: 18px;
+		margin-top: -6px;
+		border-radius: 50%;
+		background: #fff;
+		border: 0;
+		box-shadow:
+			0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent),
+			0 2px 6px rgba(0, 0, 0, 0.35);
+		transition: box-shadow 0.15s ease;
+	}
+
+	&:hover::-webkit-slider-thumb,
+	&:focus-visible::-webkit-slider-thumb {
+		box-shadow:
+			0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent),
+			0 2px 6px rgba(0, 0, 0, 0.35);
+	}
+
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+#app .modal__content--sound {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+
+	> div {
+		margin: 0;
+		padding: 14px 16px;
+		border: 1px solid var(--line);
+		border-radius: var(--r-md);
+		background: color-mix(in srgb, var(--text) 3%, transparent);
+	}
+
+	label {
+		font-size: 0.92rem;
+		font-weight: 600;
+		margin-bottom: 6px;
+	}
+
+	.volume {
+		display: flex;
+		margin: 0;
+		align-items: center;
+		gap: 14px;
+
+		p {
+			margin: 0;
+			color: var(--text);
+			font-size: 1rem;
+		}
+	}
+}
+
+// ---------------------------------------------------------------
+// Modale « Ajouter une phrase » : compacte, bouton toujours visible
+// ---------------------------------------------------------------
+#app #modal-add_phrases__content {
+	width: min(560px, calc(100vw - 48px));
+	max-height: calc(100vh - 48px);
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+
+	.modal__content--titlePhrase {
+		flex: none;
+		width: auto;
+		margin: 0;
+		padding: 24px 72px 16px 28px;
+		font-size: 1.3rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.modal__content--close {
+		top: 18px;
+		right: 18px;
+	}
+
+	.modal__content--phrase {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		margin: 0;
+		padding: 18px 28px 8px;
+
+		> label {
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		textarea {
+			min-height: 110px;
+			margin-bottom: 4px;
+		}
+
+		> p {
+			font-family: var(--font-display);
+			font-size: 0.8rem;
+			margin-bottom: 4px;
+		}
+	}
+
+	.phrase-options {
+		margin-top: 8px;
+		padding: 16px;
+		gap: 14px;
+		background: color-mix(in srgb, var(--text) 3%, transparent);
+		border: 1px solid var(--line);
+		border-radius: var(--r-md);
+
+		.phrase-option label {
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		.category-icons-container label {
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--text-3);
+		}
+
+		.category-icons {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+			gap: 6px;
+			max-height: 132px;
+			padding: 8px;
+			background: color-mix(in srgb, var(--bg-deep) 40%, transparent);
+			border: 1px solid var(--line);
+			border-radius: var(--r-sm);
+
+			.category-icon-btn {
+				min-width: 0;
+				height: 38px;
+				font-size: 19px;
+				background: transparent;
+				border: 1px solid transparent;
+				border-radius: var(--r-sm);
+				box-shadow: none;
+
+				&:hover {
+					transform: none;
+					background: var(--accent-soft);
+					border-color: var(--accent-line);
+				}
+			}
+		}
+
+		.favorite-label {
+			padding: 10px 12px;
+			border-radius: var(--r-sm);
+			background: color-mix(in srgb, var(--warn) 8%, transparent);
+			border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+
+			span {
+				font-size: 0.9rem;
+				font-weight: 500;
+			}
+		}
+	}
+
+	.modal__content--validate {
+		flex: none;
+		width: auto;
+		margin: 12px 28px 24px;
+	}
+}
+
+// ---------------------------------------------------------------
+// Paramètres : cartes de thème avec aperçu
+// ---------------------------------------------------------------
+#app .settingsRooms__section .theme-selector-grid {
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 14px;
+}
+
+#app .theme-option {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+	padding: 10px;
+	min-height: 0;
+	background: color-mix(in srgb, var(--text) 3%, transparent);
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	box-shadow: none;
+	color: var(--text);
+	transition:
+		border-color 0.15s ease,
+		background 0.15s ease;
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	&:hover {
+		transform: none;
+		box-shadow: none;
+		border-color: var(--line-strong);
+		background: color-mix(in srgb, var(--text) 6%, transparent);
+	}
+
+	&.active {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
+		background: var(--accent-soft);
+	}
+
+	&.locked {
+		opacity: 1;
+		cursor: pointer;
+
+		.theme-preview {
+			filter: saturate(0.55) brightness(0.8);
+		}
+		.theme-label {
+			color: var(--text-2);
+		}
+	}
+
+	// Le check d'origine
+	.theme-check,
+	> svg {
+		display: none;
+	}
+}
+
+#app .theme-preview {
+	position: relative;
+	display: block;
+	height: 64px;
+	border-radius: var(--r-sm);
+	overflow: hidden;
+	background: var(--color-bg-primary);
+	border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+
+	&__side {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 28%;
+		background: var(--color-bg-card);
+	}
+	&__title {
+		position: absolute;
+		left: 36%;
+		top: 12px;
+		width: 40%;
+		height: 7px;
+		border-radius: 4px;
+		background: var(--color-text-primary);
+		opacity: 0.85;
+	}
+	&__line {
+		position: absolute;
+		left: 36%;
+		top: 26px;
+		width: 52%;
+		height: 5px;
+		border-radius: 4px;
+		background: var(--color-text-secondary);
+		opacity: 0.5;
+	}
+	&__accent {
+		position: absolute;
+		left: 36%;
+		bottom: 11px;
+		width: 30%;
+		height: 12px;
+		border-radius: 4px;
+		background: var(--color-primary);
+	}
+}
+
+#app .theme-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 2px;
+
+	.theme-icon {
+		font-size: 1rem;
+		transform: none;
+	}
+	.theme-name {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: inherit;
+	}
+}
+
+#app .theme-option.active .theme-label::after {
+	content: "✓";
+	margin-left: auto;
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 0.7rem;
+	font-weight: 700;
+}
+
+#app .theme-lock {
+	position: absolute;
+	bottom: 12px;
+	right: 10px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: var(--text-2);
+	background: color-mix(in srgb, var(--text) 8%, transparent);
+	border: 1px solid var(--line);
+}
+
+// ---------------------------------------------------------------
+// Paramètres : zones de dépôt de sons
+// ---------------------------------------------------------------
+#app .settingsRooms__section--drop {
+	gap: 12px;
+	padding: 22px 16px;
+	border: 1.5px dashed var(--line-strong);
+	background: transparent;
+	transition:
+		border-color 0.15s ease,
+		background 0.15s ease;
+
+	&:hover,
+	&.dragover,
+	&.drag-over {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+}
+
+// ---------------------------------------------------------------
+// Contact : en-tête aligné à gauche, icône à côté du contenu
+// ---------------------------------------------------------------
+#app .contact__header {
+	text-align: left;
+}
+
+#app .contact__subtitle {
+	text-align: left;
+	margin-left: 0;
+	color: var(--text-2);
+}
+
+#app .contact__section,
+#app .contact__section--license {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	align-items: start;
+	gap: 20px;
+}
+
+#app .contact__section-icon {
+	width: 48px;
+	height: 48px;
+	margin: 0;
+	border-radius: var(--r-md);
+	background: var(--accent-soft);
+	color: var(--accent);
+	box-shadow: none;
+
+	svg {
+		stroke: currentColor;
+	}
+}
+
+#app .theme-option.locked .theme-label {
+	padding-right: 42px;
+
+	.theme-name {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+// Thème clair : les icônes SVG d'origine sont blanches, on les assombrit
+body[data-theme="light"] #app {
+	.modal__content--close img,
+	.modal__exit--close img,
+	.settingsRooms__section--drop img {
+		filter: invert(1) brightness(0.35);
+	}
+}
+
+// Confirmations destructives : l'action qui remet la partie à zéro est rouge
+#app #confirm_reset,
+#app #exit-modal_timer {
+	background: var(--danger);
+	color: #fff;
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--danger) 85%, #000);
+	}
+}
+
+#app .modal__confirm,
+#app .modal__exit {
+	p {
+		font-size: 1.05rem;
+		font-weight: 500;
+		padding-right: 36px;
+	}
+}

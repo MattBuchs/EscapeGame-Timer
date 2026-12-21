@@ -870,3 +870,52 @@
 	color: var(--text-3);
 	text-shadow: none;
 }
+
+// Le bloc « À l'écran » s'illumine brièvement quand le message change
+#app .live-message.is-updated {
+	animation: live-updated 0.9s ease-out;
+}
+
+@keyframes live-updated {
+	0% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+		border-color: var(--accent);
+	}
+	100% {
+		box-shadow: 0 0 0 10px transparent;
+	}
+}
+
+// Bouton « Couper l'alarme » : l'ancienne règle #stop-alert le bloquait à 3rem
+#app #stop-alert.clock__alert {
+	width: auto;
+	min-width: max-content;
+	height: 40px;
+	padding: 0 16px 0 12px;
+	white-space: nowrap;
+	font-size: 0.9rem;
+	animation: alert-ring 1.6s ease-in-out infinite;
+
+	svg {
+		width: 18px;
+		height: 18px;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		filter: none;
+	}
+
+	&:hover {
+		background: color-mix(in srgb, var(--danger) 85%, #000);
+	}
+}
+
+@keyframes alert-ring {
+	0%,
+	100% {
+		box-shadow: 0 0 0 4px var(--danger-soft);
+	}
+	50% {
+		box-shadow: 0 0 0 9px var(--danger-soft);
+	}
+}

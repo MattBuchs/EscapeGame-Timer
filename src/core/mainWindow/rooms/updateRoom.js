@@ -172,7 +172,7 @@ const updateRoomObj = {
 		// Rafraîchir la vue des rooms pour afficher immédiatement les nouvelles valeurs
 		roomsObj.loadRooms();
 
-		notification(`Le timer "${name}" à été modifié.`, "success");
+		notification(`Le timer "${name}" a été modifié.`, "success");
 		this.reloadTimer();
 	},
 

@@ -30,6 +30,7 @@ import timerObj from "./timer/timer.js";
 
 // Fix resource paths for production
 import "../resourcePathFixer.js";
+import "./UI/rangeFill.js";
 import {
 	applyCustomTheme,
 	closeCustomThemeEditor,

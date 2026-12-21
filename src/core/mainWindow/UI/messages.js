@@ -27,6 +27,11 @@ function updatePlayerPreview(text) {
 	// Le texte est géré dynamiquement : ne pas le laisser retraduire
 	if (isEmpty) playerPreviewText.setAttribute("data-i18n", "room.nothingDisplayed");
 	else playerPreviewText.removeAttribute("data-i18n");
+
+	// Petit signal visuel : le message vient de changer à l'écran
+	playerPreview.classList.remove("is-updated");
+	void playerPreview.offsetWidth;
+	playerPreview.classList.add("is-updated");
 }
 
 window.addEventListener("player-message-changed", (e) =>

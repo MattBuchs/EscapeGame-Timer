@@ -219,14 +219,14 @@
 			"close": "Close"
 		},
 		"resetConfirm": {
-			"message": "Are you sure you want to reset the timer?",
-			"yes": "Yes",
-			"no": "No"
+			"message": "Reset the timer? It will restart from its initial duration.",
+			"yes": "Reset",
+			"no": "Cancel"
 		},
 		"exitConfirm": {
-			"message": "Are you sure you want to quit? The timer is still running and will be reset.",
-			"quit": "Quit",
-			"cancel": "Cancel",
+			"message": "Leave the room? The timer is running and will be reset.",
+			"quit": "Leave room",
+			"cancel": "Stay",
 			"close": "Close window"
 		}
 	},
@@ -274,7 +274,9 @@
 		"loading": "Loading...",
 		"noData": "No data available",
 		"successTitle": "Success",
-		"errorTitle": "Error"
+		"errorTitle": "Error",
+		"warningTitle": "Warning",
+		"infoTitle": "Info"
 	},
 	"license": {
 		"title": "Activate PRO Version",
@@ -357,7 +359,7 @@
 		"licenseEmail": "Email"
 	},
 	"player": {
-		"elapsedLabel": "Time spent in the room",
+		"elapsedLabel": "Game time",
 		"messageLabel": "Message"
 	}
 }

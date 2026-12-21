@@ -52,7 +52,7 @@ const uploadFilesObj = {
 		addRoomObj.isOptionCreatedInAddRoom = false;
 		updateRoomObj.isOptionCreatedInUpdateRoom = false;
 
-		notification(`Le fichier ${file.name} à été ajouté.`, "success");
+		notification(`Le fichier ${file.name} a été ajouté.`, "success");
 	},
 
 	async uploadFiles(files, pathName) {

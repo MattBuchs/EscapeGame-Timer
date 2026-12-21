@@ -58,7 +58,7 @@ const deletePhrasesObj = {
         this.loadPhrases();
         roomsObj.loadOption();
 
-        notification("La phrase à été supprimé.", "success");
+        notification("La phrase a été supprimée.", "success");
     },
 };
 

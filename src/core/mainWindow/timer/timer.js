@@ -7,6 +7,7 @@
 const { ipcRenderer } = window.electron;
 import {
 	formatDuration,
+	getGameElapsedSeconds,
 	formatTimerState,
 	getRemainingRatio,
 	getUrgencyLevel,
@@ -212,7 +213,7 @@ const timerObj = {
 				paused: t("room.statusPaused", "En pause"),
 			};
 			const elapsed = formatDuration(
-				Math.floor(state.elapsedMs / 1000),
+				getGameElapsedSeconds(state),
 				state.isPreferenceTimer,
 			);
 			timerStatus.dataset.status = state.isOvertime

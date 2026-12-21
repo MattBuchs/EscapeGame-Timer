@@ -6,6 +6,7 @@
 const { ipcRenderer } = window.electron;
 import {
 	formatDuration,
+	getGameElapsedSeconds,
 	formatTimerState,
 	getRemainingRatio,
 	getUrgencyLevel,
@@ -26,13 +27,13 @@ function render(state) {
 	const previous = lastState;
 	lastState = state;
 
-	// Pause = mode "photo" : on affiche le temps passé dans la salle
+	// Pause = mode "photo" : on affiche le temps de jeu (complément du chrono GM)
 	const isPhoto = state.status === "paused";
 	container.classList.toggle("photo", isPhoto);
 
 	timer.textContent = isPhoto
 		? formatDuration(
-				Math.floor(state.elapsedMs / 1000),
+				getGameElapsedSeconds(state),
 				state.isPreferenceTimer,
 			)
 		: formatTimerState(state);

@@ -31,7 +31,7 @@ const deleteRoomsObj = {
 			return notification("Veuillez choisir une salle.", "error");
 
 		this.deleteRoomFromJson(optionSelected);
-		notification(`Le timer "${optionSelected}" à été supprimé.`, "success");
+		notification(`Le timer "${optionSelected}" a été supprimé.`, "success");
 	},
 
 	deleteRoomFromJson(valueSelectedOption) {

@@ -102,7 +102,7 @@ const deleteSongFileObj = {
 		}
 
 		await this.loadSong();
-		notification(`Le son "${soundName}" à été supprimé.`, "success");
+		notification(`Le son "${soundName}" a été supprimé.`, "success");
 	},
 
 	checkSoundIsNotInATimer(soundName, index) {

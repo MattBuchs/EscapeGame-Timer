@@ -105,7 +105,7 @@ class I18nSecondWindow {
 	 * @returns {string} Chaîne avec les variables remplacées
 	 */
 	interpolate(str, params) {
-		return str.replace(/\{(\w+)\}/g, (match, key) => {
+		return str.replace(/\{\{?(\w+)\}?\}/g, (match, key) => {
 			return params[key] !== undefined ? params[key] : match;
 		});
 	}

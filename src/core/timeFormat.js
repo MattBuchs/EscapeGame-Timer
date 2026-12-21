@@ -60,3 +60,20 @@ export function getRemainingRatio(state) {
 	if (!state || state.durationMs <= 0) return 0;
 	return Math.min(1, Math.max(0, state.remainingMs / state.durationMs));
 }
+
+/**
+ * « Temps passé dans la salle » tel que les joueurs doivent le voir :
+ * le complément exact du chrono affiché côté Game Master, par rapport à la
+ * durée prévue de la salle. Les ajustements (−5 min, +1 min…) sont donc pris
+ * en compte : retirer 5 min ajoute 5 min au temps passé, et inversement.
+ * En dépassement : durée prévue + temps dépassé.
+ */
+export function getGameElapsedSeconds(state) {
+	if (!state) return 0;
+	const initialSeconds = Math.round((state.initialDurationMs || 0) / 1000);
+	if (state.isOvertime && state.remainingMs <= 0) {
+		return initialSeconds + Math.floor(-state.remainingMs / 1000);
+	}
+	const shownRemaining = Math.ceil(Math.max(0, state.remainingMs) / 1000);
+	return Math.max(0, initialSeconds - shownRemaining);
+}

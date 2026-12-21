@@ -219,14 +219,14 @@
 			"close": "Fermer"
 		},
 		"resetConfirm": {
-			"message": "Êtes-vous sûr de vouloir rénitialiser le timer ?",
-			"yes": "Oui",
-			"no": "Non"
+			"message": "Réinitialiser le timer ? Il repartira de sa durée initiale.",
+			"yes": "Réinitialiser",
+			"no": "Annuler"
 		},
 		"exitConfirm": {
-			"message": "Êtes-vous sur de vouloir quitter, le timer et toujours en cours et sera donc rénitialiser.",
-			"quit": "Quitter",
-			"cancel": "Annuler",
+			"message": "Quitter la salle ? Le timer est en cours : il sera réinitialisé.",
+			"quit": "Quitter la salle",
+			"cancel": "Rester",
 			"close": "Fermer la fenêtre"
 		}
 	},
@@ -274,7 +274,9 @@
 		"loading": "Chargement...",
 		"noData": "Aucune donnée disponible",
 		"successTitle": "Succès",
-		"errorTitle": "Erreur"
+		"errorTitle": "Erreur",
+		"warningTitle": "Attention",
+		"infoTitle": "Information"
 	},
 	"license": {
 		"title": "Activer la version PRO",
@@ -357,7 +359,7 @@
 		"licenseEmail": "Email"
 	},
 	"player": {
-		"elapsedLabel": "Temps passé dans la salle",
+		"elapsedLabel": "Temps de jeu",
 		"messageLabel": "Message"
 	}
 }
