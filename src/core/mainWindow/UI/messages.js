@@ -62,7 +62,12 @@ const messagesObj = {
 				phrasesSelected.selectedIndex = 0;
 			}
 
-			ipcRenderer.send("send-message", messageWrited);
+			const countAsHint = document.querySelector("#count-as-hint");
+			ipcRenderer.send("send-message", messageWrited, {
+				countAsHint: countAsHint ? countAsHint.checked : true,
+			});
+			// Décocher ne vaut que pour ce message : le suivant compte à nouveau
+			if (countAsHint) countAsHint.checked = true;
 			this.message = messageWrited;
 			updatePlayerPreview(messageWrited);
 

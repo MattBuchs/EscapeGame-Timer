@@ -46,6 +46,8 @@ const t = (key, fallback) => {
 
 const timerObj = {
 	state: null,
+	// Résultat de la partie (victoire / défaite), fourni par session.js
+	sessionResult: null,
 
 	/** Une partie est-elle en cours (lancée ou en pause) ? */
 	get isActive() {
@@ -216,13 +218,23 @@ const timerObj = {
 				getGameElapsedSeconds(state),
 				state.isPreferenceTimer,
 			);
-			timerStatus.dataset.status = state.isOvertime
-				? "overtime"
-				: state.status;
-			timerStatus.textContent =
-				state.status === "idle"
-					? labels.idle
-					: `${state.isOvertime ? t("room.statusOvertime", "Temps écoulé") : labels[state.status]} · ${t("room.elapsed", "Écoulé")} ${elapsed}`;
+			const result = state.status !== "idle" ? this.sessionResult : null;
+			if (result) {
+				timerStatus.dataset.status = result.outcome;
+				timerStatus.textContent = `${
+					result.outcome === "victory"
+						? t("session.victory", "Victoire")
+						: t("session.defeat", "Défaite")
+				} · ${formatDuration(result.gameSeconds, state.isPreferenceTimer)}`;
+			} else {
+				timerStatus.dataset.status = state.isOvertime
+					? "overtime"
+					: state.status;
+				timerStatus.textContent =
+					state.status === "idle"
+						? labels.idle
+						: `${state.isOvertime ? t("room.statusOvertime", "Temps écoulé") : labels[state.status]} · ${t("room.elapsed", "Écoulé")} ${elapsed}`;
+			}
 		}
 	},
 

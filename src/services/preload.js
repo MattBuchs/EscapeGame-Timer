@@ -11,6 +11,16 @@ const os = require("os");
 const crypto = require("crypto");
 
 const INVOKE_CHANNELS = [
+	"session-get",
+	"game-end",
+	"game-end-cancel",
+	"results-save",
+	"results-list",
+	"results-delete",
+	"session-export-log",
+	"session-recovery-get",
+	"session-recovery-resume",
+	"session-recovery-discard",
 	"get-public-path",
 	"get-public-url",
 	"get-data-path",
@@ -44,6 +54,10 @@ const SYNC_CHANNELS = [
 ];
 
 const SEND_CHANNELS = [
+	"session-hints-change",
+	"session-set-hint-limit",
+	"session-set-show-hints",
+	"session-set-team",
 	"timer-load",
 	"timer-start",
 	"timer-pause",
@@ -62,6 +76,7 @@ const SEND_CHANNELS = [
 ];
 
 const RECEIVE_CHANNELS = [
+	"session-state",
 	"timer-state",
 	"timer-expired",
 	"send-message",

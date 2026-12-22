@@ -42,6 +42,29 @@
 				</div>
 			</section>
 
+			<!-- Compteur d'indices -->
+			<p id="player-hints" class="timer2__hints hidden" aria-live="polite">
+				<span class="timer2__hints-label" data-i18n="player.hints">Indices</span>
+				<span id="player-hints-value" class="timer2__hints-value">0</span>
+			</p>
+
+			<!-- Écran de fin de partie -->
+			<section id="player-end" class="timer2__end hidden" data-outcome="victory" aria-live="assertive">
+				<p id="player-end-eyebrow" class="timer2__end-eyebrow"></p>
+				<h1 id="player-end-title" class="timer2__end-title"></h1>
+				<p id="player-end-team" class="timer2__end-team"></p>
+				<div class="timer2__end-stats">
+					<p class="timer2__end-stat">
+						<span id="player-end-time-label" class="timer2__end-label"></span>
+						<span id="player-end-time" class="timer2__end-value"></span>
+					</p>
+					<p id="player-end-hints-wrap" class="timer2__end-stat">
+						<span class="timer2__end-label" data-i18n="player.hints">Indices</span>
+						<span id="player-end-hints" class="timer2__end-value"></span>
+					</p>
+				</div>
+			</section>
+
 			<section class="timer2__message is-empty" aria-live="polite">
 				<span class="timer2__message-label" data-i18n="player.messageLabel"
 					>Message</span

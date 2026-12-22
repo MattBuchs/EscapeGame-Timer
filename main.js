@@ -14,6 +14,7 @@ const {
 } = require("./src/services/createWindows");
 const setupIPCFunctions = require("./src/services/ipcFunctions");
 const TimerEngine = require("./src/services/timerEngine");
+const GameSession = require("./src/services/gameSession");
 const {
 	ensureUserDataInitialized,
 	ensureUserFoldersExist,
@@ -29,6 +30,8 @@ let windows = [];
 let isQuitting = false;
 let powerSaveId = null;
 const timerEngine = new TimerEngine();
+// Créée une fois l'app prête (elle lit data/session.json pour la reprise)
+let gameSession = null;
 
 const getWindows = () => windows.filter((win) => win && !win.isDestroyed());
 const getMainWindow = () => getWindows()[0] || null;
@@ -74,6 +77,8 @@ const createAppWindows = () => {
 				event.preventDefault();
 				return;
 			}
+			// Fermeture voulue : la partie n'est pas à proposer en reprise
+			if (gameSession) gameSession.discard();
 			isQuitting = true;
 		});
 
@@ -110,7 +115,8 @@ app.whenReady().then(() => {
 	ensureUserFoldersExist();
 
 	// Les IPC sont enregistrés une seule fois, ils lisent la liste de fenêtres à jour
-	setupIPCFunctions({ getWindows, getMainWindow, getPlayerWindow, timerEngine });
+	gameSession = new GameSession(timerEngine);
+	setupIPCFunctions({ getWindows, getMainWindow, getPlayerWindow, timerEngine, gameSession });
 	watchDisplayChanges(getPlayerWindow);
 
 	// L'écran joueurs ne doit jamais se mettre en veille pendant une session

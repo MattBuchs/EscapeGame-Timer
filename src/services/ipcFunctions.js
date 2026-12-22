@@ -11,6 +11,7 @@ const {
 } = require("./paths");
 const config = require("../config");
 const { registerBackupHandlers } = require("./backup");
+const { registerSessionHandlers } = require("./sessionIpc");
 const {
 	cyclePlayerWindowDisplay,
 	isSafeExternalUrl,
@@ -41,12 +42,14 @@ function safeFileName(fileName) {
  * @param {() => Electron.BrowserWindow|null} ctx.getMainWindow
  * @param {() => Electron.BrowserWindow|null} ctx.getPlayerWindow
  * @param {import("./timerEngine")} ctx.timerEngine
+ * @param {import("./gameSession")} ctx.gameSession
  */
 function setupIPCFunctions({
 	getWindows,
 	getMainWindow,
 	getPlayerWindow,
 	timerEngine,
+	gameSession,
 }) {
 	let lastPlayerMessage = "";
 
@@ -65,6 +68,16 @@ function setupIPCFunctions({
 			.forEach((win) => safeSend(win, channel, ...args));
 	const sendToAll = (channel, ...args) =>
 		getWindows().forEach((win) => safeSend(win, channel, ...args));
+
+	// Partie en cours : indices, fin de partie, journal, classement, reprise
+	const timerControl = registerSessionHandlers({
+		ipcMain,
+		dialog,
+		getMainWindow,
+		sendToAll,
+		gameSession,
+		timerEngine,
+	});
 
 	// Expose resource paths for renderer processes
 	ipcMain.handle("get-public-path", (_, ...segments) => {
@@ -150,14 +163,14 @@ function setupIPCFunctions({
 
 	ipcMain.handle("timer-get-state", () => timerEngine.snapshot());
 
-	ipcMain.on("timer-load", (_, hours, minutes, isPreferenceTimer) => {
-		timerEngine.load(hours, minutes, isPreferenceTimer);
+	ipcMain.on("timer-load", (_, hours, minutes, isPreferenceTimer, room) => {
+		timerControl.load(hours, minutes, isPreferenceTimer, room);
 	});
-	ipcMain.on("timer-start", () => timerEngine.start());
-	ipcMain.on("timer-pause", () => timerEngine.pause());
-	ipcMain.on("timer-toggle", () => timerEngine.toggle());
-	ipcMain.on("timer-reset", () => timerEngine.reset());
-	ipcMain.on("timer-adjust", (_, deltaMs) => timerEngine.adjust(deltaMs));
+	ipcMain.on("timer-start", () => timerControl.start());
+	ipcMain.on("timer-pause", () => timerControl.pause());
+	ipcMain.on("timer-toggle", () => timerControl.toggle());
+	ipcMain.on("timer-reset", () => timerControl.reset());
+	ipcMain.on("timer-adjust", (_, deltaMs) => timerControl.adjust(deltaMs));
 
 	ipcMain.on("update-preference", (_, isPreferenceTimer) => {
 		timerEngine.setPreference(isPreferenceTimer);
@@ -165,9 +178,15 @@ function setupIPCFunctions({
 
 	// --- Messages joueurs ---
 
-	ipcMain.on("send-message", (_, message) => {
+	ipcMain.on("send-message", (_, message, options = {}) => {
 		lastPlayerMessage = String(message ?? "").slice(0, 500);
 		sendToPlayers("send-message", lastPlayerMessage);
+		// Chaque message envoyé pendant la partie compte comme un indice,
+		// sauf si le Game Master a décoché « Compter comme indice »
+		if (timerEngine.snapshot().status !== "idle") {
+			if (options && options.countAsHint === false) gameSession.logMessage(lastPlayerMessage);
+			else gameSession.addHint(lastPlayerMessage);
+		}
 	});
 
 	ipcMain.on("clear-message", () => {

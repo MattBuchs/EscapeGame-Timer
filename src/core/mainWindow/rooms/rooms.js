@@ -124,7 +124,12 @@ const roomsObj = {
 		return tile;
 	},
 
-	startRoom(room, idOfRoom) {
+	/**
+	 * Ouvre l'écran de pilotage d'une salle.
+	 * options.restore : reprise d'une partie interrompue (plantage) ; le timer
+	 * n'est pas rechargé, c'est la session enregistrée qui est restaurée.
+	 */
+	startRoom(room, idOfRoom, options = {}) {
 		this.roomId = idOfRoom;
 		this.hours = room.hours;
 		this.minutes = room.minutes;
@@ -187,11 +192,18 @@ const roomsObj = {
 
 		// Le TimerEngine (process principal) charge la durée et la diffuse
 		// aux deux fenêtres.
-		ipcRenderer.send(
+		if (options.restore) {
+			ipcRenderer.invoke("session-recovery-resume");
+		} else ipcRenderer.send(
 			"timer-load",
 			this.resetHours,
 			this.resetMinutes,
 			!!utilsSettingsObj.isPreferenceTimer,
+			{
+				id: idOfRoom,
+				name: room.name,
+				hintLimit: Number(room.hint_limit) || 0,
+			},
 		);
 		this.updateRangeAndSound(idOfRoom);
 

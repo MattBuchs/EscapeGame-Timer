@@ -33,7 +33,9 @@ const PORTABLE_SETTINGS = [
 	"preferenceTimer",
 	"hideSecondWindowLogo",
 	"uiZoom",
+	"showHintsOnPlayer",
 ];
+const MAX_RESULTS = 5000;
 
 const TEXTS = {
 	fr: {
@@ -45,6 +47,7 @@ const TEXTS = {
 		confirmDetail: (s) =>
 			`La sauvegarde contient ${s.rooms} salle(s), ${s.phrases} phrase(s)` +
 			(s.sounds ? ` et ${s.sounds} fichier(s) audio` : "") +
+			(s.results ? `, ${s.results} partie(s) du classement` : "") +
 			(s.exportedAt ? `, exportée le ${s.exportedAt}` : "") +
 			".\n\nVos salles actuelles seront remplacées. Une copie de sécurité " +
 			"est faite automatiquement avant l'import." +
@@ -61,6 +64,7 @@ const TEXTS = {
 		confirmDetail: (s) =>
 			`The backup contains ${s.rooms} room(s), ${s.phrases} phrase(s)` +
 			(s.sounds ? ` and ${s.sounds} audio file(s)` : "") +
+			(s.results ? `, ${s.results} leaderboard game(s)` : "") +
 			(s.exportedAt ? `, exported on ${s.exportedAt}` : "") +
 			".\n\nYour current rooms will be replaced. A safety copy is made " +
 			"automatically before importing." +
@@ -223,6 +227,22 @@ function sanitizeSounds(sounds) {
 }
 
 /** Lit un fichier de sauvegarde (nouveau format ou ancien rooms.json). */
+/** Parties du classement : on ne garde que des entrées exploitables. */
+function sanitizeResults(results) {
+	if (!Array.isArray(results)) return [];
+	return results
+		.filter(
+			(r) =>
+				r &&
+				typeof r === "object" &&
+				typeof r.id === "string" &&
+				r.id &&
+				(r.outcome === "victory" || r.outcome === "defeat") &&
+				Number.isFinite(Number(r.gameSeconds)),
+		)
+		.slice(-MAX_RESULTS);
+}
+
 function parseBackupFile(filePath) {
 	const stat = fs.statSync(filePath);
 	if (stat.size > MAX_FILE_SIZE) throw new BackupError("tooLarge");
@@ -235,7 +255,7 @@ function parseBackupFile(filePath) {
 	}
 
 	if (Array.isArray(data)) {
-		return { rooms: sanitizeRooms(data), settings: null, exportedAt: null, sounds: [] };
+		return { rooms: sanitizeRooms(data), settings: null, exportedAt: null, sounds: [], results: [] };
 	}
 	if (data && data.format === FORMAT) {
 		const settings =
@@ -250,6 +270,7 @@ function parseBackupFile(filePath) {
 		return {
 			rooms: sanitizeRooms(data.rooms),
 			sounds: sanitizeSounds(data.sounds),
+			results: sanitizeResults(data.results),
 			settings,
 			exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : null,
 		};
@@ -291,6 +312,8 @@ function registerBackupHandlers({ ipcMain, dialog, getMainWindow, timerEngine })
 				appVersion: config.APP_VERSION,
 				exportedAt: new Date().toISOString(),
 				rooms: Array.isArray(rooms) ? rooms : [],
+				// Classement (parties sauvegardées en fin de partie)
+				results: sanitizeResults(readJson(getDataPath("results.json"), [])),
 				settings: Object.fromEntries(
 					PORTABLE_SETTINGS.filter((k) => k in settings).map((k) => [
 						k,
@@ -358,6 +381,7 @@ function registerBackupHandlers({ ipcMain, dialog, getMainWindow, timerEngine })
 			rooms: backup.rooms.length,
 			phrases: backup.rooms.reduce((n, r) => n + r.phrases.length, 0),
 			sounds: backup.sounds.length,
+			results: backup.results.length,
 			exportedAt: backup.exportedAt
 				? new Date(backup.exportedAt).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB")
 				: null,
@@ -383,6 +407,7 @@ function registerBackupHandlers({ ipcMain, dialog, getMainWindow, timerEngine })
 			fs.mkdirSync(backupsDir, { recursive: true });
 			const roomsPath = getDataPath("rooms.json");
 			const settingsPath = getDataPath("settings.json");
+			const resultsPath = getDataPath("results.json");
 			const safetyName = `avant-import_${stamp()}.json`;
 			fs.writeFileSync(
 				path.join(backupsDir, safetyName),
@@ -394,6 +419,7 @@ function registerBackupHandlers({ ipcMain, dialog, getMainWindow, timerEngine })
 						exportedAt: new Date().toISOString(),
 						rooms: readJson(roomsPath, []),
 						settings: readJson(settingsPath, {}),
+						results: readJson(resultsPath, []),
 					},
 					null,
 					2,
@@ -407,6 +433,15 @@ function registerBackupHandlers({ ipcMain, dialog, getMainWindow, timerEngine })
 					...readJson(settingsPath, {}),
 					...backup.settings,
 				});
+			}
+
+			// Classement : les parties importées s'ajoutent à celles déjà présentes
+			if (backup.results.length) {
+				const current = sanitizeResults(readJson(resultsPath, []));
+				const known = new Set(current.map((r) => r.id));
+				const merged = current.concat(backup.results.filter((r) => !known.has(r.id)));
+				merged.sort((a, b) => (Number(a.endedAt) || 0) - (Number(b.endedAt) || 0));
+				writeJsonAtomic(resultsPath, merged.slice(-MAX_RESULTS));
 			}
 
 			// Sons : on ne remplace jamais un fichier déjà présent

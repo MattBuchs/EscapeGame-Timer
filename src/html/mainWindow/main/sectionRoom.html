@@ -4,6 +4,22 @@
 		<div class="cockpit__heading">
 			<span class="eyebrow" data-i18n="room.eyebrow">Salle en cours</span>
 			<h2 id="room-title" class="cockpit__title">—</h2>
+			<label class="team-field" data-i18n-title="session.teamTitle" title="Nom de l'équipe : affiché en fin de partie et utilisé pour le classement">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="9" cy="8" r="3.5"></circle>
+					<path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path>
+					<path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path>
+				</svg>
+				<input
+					type="text"
+					id="team-name"
+					maxlength="60"
+					autocomplete="off"
+					spellcheck="false"
+					data-i18n-placeholder="session.teamPlaceholder"
+					placeholder="Nom de l'équipe (facultatif)"
+				/>
+			</label>
 		</div>
 		<div class="cockpit__header-actions">
 			<span id="timer-status" class="status-pill" data-status="idle">Prêt</span>
@@ -48,6 +64,52 @@
 			</svg>
 			<span data-i18n="room.stopAlert">Couper l'alarme</span>
 		</button>
+	</section>
+
+	<!-- Résultat : affiché quand la partie est terminée -->
+	<section id="game-result" class="result-card hidden" data-outcome="victory" aria-live="polite">
+		<div class="result-card__main">
+			<span class="result-card__icon" aria-hidden="true">
+				<svg class="icon result-card__icon-victory" viewBox="0 0 24 24">
+					<path d="M8 21h8M12 17v4"></path>
+					<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+					<path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
+				</svg>
+				<svg class="icon result-card__icon-defeat" viewBox="0 0 24 24">
+					<circle cx="12" cy="13" r="8"></circle>
+					<path d="M12 9v4M9 2h6M12 17h.01"></path>
+				</svg>
+			</span>
+			<div class="result-card__text">
+				<p id="result-title" class="result-card__title">Victoire</p>
+				<p id="result-meta" class="result-card__meta"></p>
+			</div>
+			<div class="result-card__actions">
+				<button type="button" id="btn-cancel-end" class="btn btn--ghost btn--sm" data-i18n="session.cancelEnd" data-i18n-title="session.cancelEndTitle" title="Revenir à la partie (en pause)">
+					Annuler la fin
+				</button>
+				<button type="button" id="btn-new-game" class="btn btn--ghost btn--sm" data-i18n="session.newGame">
+					Nouvelle partie
+				</button>
+			</div>
+		</div>
+		<form id="result-save-form" class="result-card__save" autocomplete="off">
+			<input
+				type="text"
+				id="result-team"
+				maxlength="60"
+				spellcheck="false"
+				data-i18n-placeholder="session.teamPlaceholderShort"
+				placeholder="Nom de l'équipe"
+			/>
+			<button type="submit" id="btn-save-result" class="btn btn--primary">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3Z"></path>
+					<path d="M8 3v5h7V3M8 21v-7h8v7"></path>
+				</svg>
+				<span id="btn-save-result-label" data-i18n="session.saveTime">Sauvegarder le temps</span>
+			</button>
+		</form>
 	</section>
 
 	<!-- Commandes du chrono -->
@@ -95,6 +157,22 @@
 			<span class="segmented__label">min</span>
 			<button type="button" data-adjust-minutes="1">+1</button>
 			<button type="button" data-adjust-minutes="5">+5</button>
+		</div>
+
+		<!-- Fin de partie : visible une fois la partie lancée -->
+		<div id="end-actions" class="end-actions hidden" role="group">
+			<span class="end-actions__label" data-i18n="session.endLabel">Fin de partie</span>
+			<button type="button" id="btn-victory" class="btn btn--success btn--sm" data-i18n-title="session.victoryTitle" title="Les joueurs sont sortis : arrête le chrono et affiche l'écran de victoire">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M8 21h8M12 17v4"></path>
+					<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+					<path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
+				</svg>
+				<span data-i18n="session.victory">Victoire</span>
+			</button>
+			<button type="button" id="btn-defeat" class="btn btn--ghost btn--sm btn--defeat" data-i18n-title="session.defeatTitle" title="Les joueurs ne sont pas sortis : arrête le chrono et affiche l'écran de fin">
+				<span data-i18n="session.defeat">Défaite</span>
+			</button>
 		</div>
 	</div>
 
@@ -202,6 +280,10 @@
 
 				<div class="composer__footer">
 					<span class="composer__counter"><span id="counter-message">0</span> / 230</span>
+					<label class="composer__hint-toggle" data-i18n-title="session.countAsHintTitle" title="Chaque message envoyé pendant la partie ajoute 1 au compteur d'indices">
+						<input type="checkbox" id="count-as-hint" checked />
+						<span data-i18n="session.countAsHint">Compter comme indice</span>
+					</label>
 					<button
 						type="submit"
 						class="btn btn--primary"
@@ -215,6 +297,39 @@
 					</button>
 				</div>
 			</form>
+		</section>
+
+		<div class="cockpit__side">
+		<!-- Indices -->
+		<section id="hints-panel" class="panel panel--hints" data-state="ok">
+			<header class="panel__header">
+				<h3 class="panel__title" data-i18n="session.hintsTitle">Indices</h3>
+				<label class="hints__limit">
+					<span data-i18n="session.hintLimit">Limite</span>
+					<select id="hint-limit">
+						<option value="0" data-i18n="session.unlimited">Aucune</option>
+						<option value="1">1</option>
+						<option value="2">2</option>
+						<option value="3">3</option>
+						<option value="4">4</option>
+						<option value="5">5</option>
+						<option value="6">6</option>
+						<option value="8">8</option>
+						<option value="10">10</option>
+					</select>
+				</label>
+			</header>
+			<div class="hints__counter">
+				<button type="button" id="btn-hint-minus" class="hints__step" data-i18n-title="session.hintMinus" title="Retirer un indice">−</button>
+				<p class="hints__value" aria-live="polite">
+					<span id="hint-count">0</span><span id="hint-max" class="hints__max hidden"></span>
+				</p>
+				<button type="button" id="btn-hint-plus" class="hints__step" data-i18n-title="session.hintPlus" title="Ajouter un indice (donné à l'oral, par exemple)">+</button>
+			</div>
+			<label class="hints__show">
+				<input type="checkbox" id="hints-show-player" checked />
+				<span data-i18n="session.showOnPlayer">Afficher sur l'écran joueurs</span>
+			</label>
 		</section>
 
 		<!-- Sons -->
@@ -281,7 +396,31 @@
 				Raccourcis : Espace = lancer / pause · + / − = ±1 min · N = notification
 			</p>
 		</aside>
+		</div>
 	</div>
+
+	<!-- Journal de partie -->
+	<details id="game-log" class="panel panel--log">
+		<summary class="log__summary">
+			<svg class="icon log__chevron" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="m9 6 6 6-6 6"></path>
+			</svg>
+			<span class="panel__title" data-i18n="session.logTitle">Journal de partie</span>
+			<span id="log-count" class="log__count">0</span>
+		</summary>
+		<div class="log__body">
+			<ol id="log-list" class="log-list"></ol>
+			<p id="log-empty" class="log__empty" data-i18n="session.logEmpty">Le journal démarre au lancement de la partie.</p>
+			<div class="log__footer">
+				<button type="button" id="btn-export-log" class="btn btn--ghost btn--sm" disabled>
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
+					</svg>
+					<span data-i18n="session.exportLog">Exporter le journal</span>
+				</button>
+			</div>
+		</div>
+	</details>
 
 	<audio src="" id="end-timer_sound" class="sound"></audio>
 	<audio src="" id="notification_sound" class="sound"></audio>

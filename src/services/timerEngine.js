@@ -112,6 +112,31 @@ class TimerEngine extends EventEmitter {
 		this._emitState();
 	}
 
+	/**
+	 * Remet le timer dans un état enregistré (reprise après plantage).
+	 * S'il tournait, il repart immédiatement ; s'il a atteint zéro pendant la
+	 * coupure, l'alarme de fin se déclenche comme d'habitude.
+	 */
+	restore({ status, durationMs, initialDurationMs, elapsedMs, isOvertime, isPreferenceTimer } = {}) {
+		this._stopTicking();
+		this.durationMs = this._clampDuration(Number(durationMs) || 0);
+		this.initialDurationMs = this._clampDuration(Number(initialDurationMs) || this.durationMs);
+		this.accumulatedMs = Math.max(0, Number(elapsedMs) || 0);
+		this.hasExpired = !!isOvertime;
+		if (typeof isPreferenceTimer === "boolean") this.isPreferenceTimer = isPreferenceTimer;
+
+		if (status === "running") {
+			this.runStartedAt = Date.now();
+			this.status = "running";
+			this._startTicking();
+			this._checkExpired();
+		} else {
+			this.runStartedAt = null;
+			this.status = "paused";
+		}
+		this._emitState();
+	}
+
 	setPreference(isPreferenceTimer) {
 		this.isPreferenceTimer = !!isPreferenceTimer;
 		this._emitState();
