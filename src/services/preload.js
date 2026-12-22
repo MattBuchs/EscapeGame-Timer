@@ -172,9 +172,18 @@ contextBridge.exposeInMainWorld("electron", {
 		arch: () => os.arch(),
 		cpus: () => os.cpus(),
 	},
+	// Fonctions qui renvoient des chaînes : contextBridge ne transmet pas les
+	// méthodes des objets Node (createHash(...).update n'existait pas côté page,
+	// ce qui faisait échouer l'activation des licences).
 	crypto: {
-		createHmac: (algo, key) => crypto.createHmac(algo, key),
-		createHash: (algo) => crypto.createHash(algo),
-		timingSafeEqual: (a, b) => crypto.timingSafeEqual(a, b),
+		sha256Hex: (data) =>
+			crypto.createHash("sha256").update(String(data)).digest("hex"),
+		hmacSha256Hex: (key, data) =>
+			crypto.createHmac("sha256", String(key)).update(String(data)).digest("hex"),
+		safeEqual: (a, b) => {
+			const x = Buffer.from(String(a));
+			const y = Buffer.from(String(b));
+			return x.length === y.length && crypto.timingSafeEqual(x, y);
+		},
 	},
 });

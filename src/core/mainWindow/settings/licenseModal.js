@@ -231,6 +231,7 @@ const licenseModalObj = {
 					"success",
 				);
 				this.updateLicenseDisplay();
+				this.updateLicenseBadge();
 
 				notification(
 					`🎉 Licence ${result.data.plan} activée pour ${result.data.email}`,

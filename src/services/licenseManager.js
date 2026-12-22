@@ -131,10 +131,7 @@
 				plan: data.plan,
 				activatedAt: data.activatedAt,
 			});
-			return crypto
-				.createHmac("sha256", LICENSE_SECRET)
-				.update(payload)
-				.digest("hex");
+			return crypto.hmacSha256Hex(LICENSE_SECRET, payload);
 		}
 
 		/**
@@ -146,10 +143,8 @@
 			if (!license || !license.signature) return false;
 			try {
 				const expectedSignature = this.generateSignature(license);
-				return crypto.timingSafeEqual(
-					Buffer.from(expectedSignature),
-					Buffer.from(license.signature),
-				);
+				// Buffer n'existe pas dans la page : comparaison faite dans le preload
+				return crypto.safeEqual(expectedSignature, license.signature);
 			} catch (error) {
 				return false;
 			}
@@ -172,9 +167,7 @@
 
 			// Générer un hash unique
 			this.machineId = crypto
-				.createHash("sha256")
-				.update(JSON.stringify(machineInfo))
-				.digest("hex")
+				.sha256Hex(JSON.stringify(machineInfo))
 				.substring(0, 32);
 
 			return this.machineId;
