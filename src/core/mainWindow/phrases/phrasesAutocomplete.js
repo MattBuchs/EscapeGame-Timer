@@ -64,6 +64,7 @@ const phrasesAutocompleteObj = {
         const defaultOption = document.createElement("option");
         defaultOption.value = "all";
         defaultOption.textContent = _t("room.allCategories", "📋 Toutes les catégories");
+        defaultOption.setAttribute("data-i18n", "room.allCategories");
         categoryFilter.appendChild(defaultOption);
 
         // Récupérer toutes les catégories uniques

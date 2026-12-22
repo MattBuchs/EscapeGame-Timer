@@ -35,6 +35,7 @@ import scheduledHintsObj from "./rooms/scheduledHints.js";
 import "../resourcePathFixer.js";
 import "./UI/rangeFill.js";
 import { initZoom } from "./UI/zoom.js";
+import { initCockpitLayout } from "./UI/cockpitLayout.js";
 import { initBackup } from "./settings/backup.js";
 import {
 	applyCustomTheme,
@@ -147,6 +148,8 @@ function initDOMDependentModules() {
 	sessionObj.init();
 	rankingObj.init();
 	scheduledHintsObj.init();
+	// Éléments affichés dans l'écran de pilotage (après session : gère l'affichage des indices chez les joueurs)
+	initCockpitLayout();
 
 	// Exposer messagesObj globalement
 	window.messagesObj = messagesObj;

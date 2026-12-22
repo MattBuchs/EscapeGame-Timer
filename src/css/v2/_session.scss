@@ -1530,3 +1530,174 @@ body.player-body {
 #app .scheduled-form > .scheduled-form__actions {
 	justify-content: flex-end;
 }
+
+// ---------------------------------------------------------------
+// Personnalisation de l'écran de pilotage (éléments cachés)
+// ---------------------------------------------------------------
+#app .cockpit {
+	&.hide-team .team-field,
+	&.hide-moveScreen #btn-move-player-screen,
+	&.hide-progress .clock__progress,
+	&.hide-adjust .timer__adjust,
+	&.hide-endActions #end-actions,
+	&.hide-phraseTools .composer__search,
+	&.hide-phraseTools .composer__filters,
+	&.hide-hints #hints-panel,
+	&.hide-hints .composer__hint-toggle,
+	&.hide-scheduled #scheduled-panel,
+	&.hide-sounds .panel--sounds,
+	&.hide-log #game-log {
+		display: none !important;
+	}
+
+	// Colonne de droite vide : les messages prennent toute la largeur
+	&.cockpit--no-side .cockpit__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	&.cockpit--no-side .cockpit__side {
+		display: none;
+	}
+}
+
+#app .cockpit-layout {
+	position: relative;
+
+	#btn-cockpit-layout.is-active {
+		border-color: var(--accent);
+		color: var(--text);
+	}
+
+	&__badge {
+		display: inline-grid;
+		place-items: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		border-radius: 999px;
+		background: var(--accent);
+		color: #fff;
+		font-size: 0.72rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	&__panel {
+		position: absolute;
+		top: calc(100% + 8px);
+		right: 0;
+		z-index: 60;
+		width: 320px;
+		max-height: min(70vh, 560px);
+		overflow-y: auto;
+		padding: 16px;
+		border-radius: var(--r-lg);
+		border-width: 1px;
+		border-style: solid;
+		border-color: var(--line-strong);
+		background: var(--surface-raised);
+		box-shadow: var(--shadow-3);
+		text-align: left;
+	}
+
+	&__title {
+		margin: 0 0 4px;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	&__intro {
+		margin: 0 0 12px;
+		font-size: 0.82rem;
+		line-height: 1.4;
+		color: var(--text-3);
+	}
+}
+
+#app .cockpit-layout__list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#app .cockpit-layout__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0;
+	padding: 7px 8px;
+	border-radius: 8px;
+	cursor: pointer;
+	color: var(--text);
+	font-size: 0.9rem;
+
+	&:hover {
+		background: color-mix(in srgb, var(--accent) 8%, transparent);
+	}
+
+	input[type="checkbox"] {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		margin: 2px 0 0;
+		accent-color: var(--accent);
+	}
+}
+
+#app .cockpit-layout__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+
+	small {
+		font-size: 0.76rem;
+		color: var(--text-3);
+	}
+}
+
+#app .cockpit-layout__footer {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 12px;
+}
+
+#app .cockpit-layout-settings {
+	.cockpit-layout__list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		gap: 4px 16px;
+		max-width: 760px;
+	}
+
+	.cockpit-layout__footer {
+		justify-content: flex-start;
+	}
+}
+
+#app .cockpit-layout-settings__hint {
+	margin: 0 0 12px;
+	color: var(--text-3);
+	font-size: 0.88rem;
+}
+
+// Menu rapide : plus compact, bouton « Tout afficher » toujours visible
+#app .cockpit-layout__panel {
+	max-height: calc(100vh - 150px);
+	padding-bottom: 0;
+
+	.cockpit-layout__item {
+		padding: 5px 8px;
+	}
+
+	.cockpit-layout__footer {
+		position: sticky;
+		bottom: 0;
+		margin: 8px -16px 0;
+		padding: 10px 16px 12px;
+		border-top: 1px solid var(--line);
+		background: var(--surface-raised);
+	}
+}

@@ -34,6 +34,7 @@ const PORTABLE_SETTINGS = [
 	"hideSecondWindowLogo",
 	"uiZoom",
 	"showHintsOnPlayer",
+	"cockpitHidden",
 ];
 const MAX_RESULTS = 5000;
 

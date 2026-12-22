@@ -607,5 +607,29 @@
 		"statusPending": "To confirm",
 		"statusAuto": "Auto",
 		"statusPropose": "Suggested"
+	},
+	"cockpit": {
+		"customize": "Customize",
+		"customizeTitle": "Choose what is shown on this screen",
+		"panelTitle": "Displayed items",
+		"panelIntro": "Untick what you don't use. The timer and message sending always stay visible.",
+		"showAll": "Show everything",
+		"hiddenCount": "{count} hidden item(s)",
+		"settingsTitle": "Control screen",
+		"settingsHint": "Choose what is shown during a game. Also available from the “Customize” button on the control screen.",
+		"items": {
+			"team": "Team name",
+			"moveScreen": "“Switch screen” button",
+			"progress": "Timer progress bar",
+			"adjust": "Time adjustment (−5 / +1 min…)",
+			"endActions": "End of game (Victory / Defeat)",
+			"endActionsHint": "Needed to save a time to the leaderboard.",
+			"phraseTools": "Phrase search and filters",
+			"hints": "Hint counter",
+			"hintsHint": "Hidden: messages no longer count as hints.",
+			"scheduled": "Scheduled hints list",
+			"sounds": "Sounds",
+			"log": "Game log"
+		}
 	}
 }

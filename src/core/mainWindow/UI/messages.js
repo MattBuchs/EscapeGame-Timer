@@ -1,5 +1,8 @@
 const { ipcRenderer } = window.electron;
 
+const hintsCounterHidden = () =>
+	!!document.querySelector("#container-room_timer")?.classList.contains("hide-hints");
+
 const formMessage = document.querySelector("#form-message");
 const message = document.querySelector("#message");
 const phrasesSelected = document.querySelector("#phrases-select");
@@ -64,7 +67,8 @@ const messagesObj = {
 
 			const countAsHint = document.querySelector("#count-as-hint");
 			ipcRenderer.send("send-message", messageWrited, {
-				countAsHint: countAsHint ? countAsHint.checked : true,
+				// Compteur d'indices caché (« Personnaliser ») : les messages ne comptent pas
+				countAsHint: hintsCounterHidden() ? false : countAsHint ? countAsHint.checked : true,
 			});
 			// Décocher ne vaut que pour ce message : le suivant compte à nouveau
 			if (countAsHint) countAsHint.checked = true;
