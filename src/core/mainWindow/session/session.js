@@ -52,6 +52,10 @@ const sessionObj = {
 			logCount: $("#log-count"),
 			logEmpty: $("#log-empty"),
 			exportLog: $("#btn-export-log"),
+			pending: $("#scheduled-pending"),
+			schedPanel: $("#scheduled-panel"),
+			schedList: $("#scheduled-list"),
+			schedProgress: $("#scheduled-progress"),
 		};
 		if (!this.el.cockpit) return;
 
@@ -64,6 +68,8 @@ const sessionObj = {
 		ipcRenderer.send("session-set-show-hints", show);
 
 		ipcRenderer.on("session-state", (_, state) => this.render(state));
+		ipcRenderer.on("scheduled-fired", (_, item) => this.onScheduledFired(item));
+		ipcRenderer.on("scheduled-due", (_, item) => this.onScheduledDue(item));
 		ipcRenderer.on("timer-state", (_, state) => {
 			this.timerState = state;
 			this.renderEndActions();
@@ -123,6 +129,114 @@ const sessionObj = {
 			this.saveResult();
 		});
 		el.exportLog.addEventListener("click", () => this.exportLog());
+		el.pending.addEventListener("click", (e) => {
+			const button = e.target.closest("button[data-action]");
+			if (!button) return;
+			button.disabled = true;
+			ipcRenderer.invoke("scheduled-resolve", button.dataset.id, button.dataset.action);
+		});
+	},
+
+	// --- Indices programmés ---
+
+	/** Un indice programmé vient de partir vers l'écran joueurs. */
+	onScheduledFired(item) {
+		window.dispatchEvent(new CustomEvent("player-message-changed", { detail: item.text }));
+		if (item.sound) this.playNotification();
+		notification(tr("scheduled.sentToast", "Indice programmé envoyé : « {text} »", { text: item.text }), "info");
+	},
+
+	/** Un indice « à proposer » attend la décision du Game Master. */
+	onScheduledDue() {
+		// Le bandeau est construit depuis l'état ; un son discret attire l'attention
+		this.playNotification(0.5);
+	},
+
+	playNotification(volumeFactor = 1) {
+		const audio = document.querySelector("#notification_sound");
+		if (!audio || !audio.getAttribute("src")) return;
+		const previous = audio.volume;
+		audio.volume = Math.max(0, Math.min(1, previous * volumeFactor));
+		audio.currentTime = 0;
+		audio.play().catch(() => {});
+		audio.onended = () => {
+			audio.volume = previous;
+			audio.onended = null;
+		};
+	},
+
+	whenLabel(item) {
+		return item.trigger === "remaining"
+			? tr("scheduled.whenRemainingShort", "à {minutes} min restantes", { minutes: item.minutes })
+			: tr("scheduled.whenElapsedShort", "après {minutes} min", { minutes: item.minutes });
+	},
+
+	renderScheduled(state) {
+		const { el } = this;
+		const items = state.scheduled || [];
+
+		// Propositions en attente
+		const pending = items.filter((i) => i.status === "pending");
+		el.pending.classList.toggle("hidden", pending.length === 0);
+		el.pending.textContent = "";
+		pending.forEach((item) => {
+			const row = document.createElement("div");
+			row.className = "scheduled-due";
+			const body = document.createElement("div");
+			body.className = "scheduled-due__body";
+			const label = document.createElement("span");
+			label.className = "scheduled-due__label";
+			label.textContent = `${tr("scheduled.dueLabel", "Indice programmé")} · ${this.whenLabel(item)}`;
+			const text = document.createElement("p");
+			text.className = "scheduled-due__text";
+			text.textContent = item.text;
+			body.append(label, text);
+			const send = document.createElement("button");
+			send.type = "button";
+			send.className = "btn btn--primary btn--sm";
+			send.dataset.action = "send";
+			send.dataset.id = item.id;
+			send.textContent = tr("scheduled.send", "Envoyer");
+			const skip = document.createElement("button");
+			skip.type = "button";
+			skip.className = "btn btn--ghost btn--sm";
+			skip.dataset.action = "skip";
+			skip.dataset.id = item.id;
+			skip.textContent = tr("scheduled.skip", "Ignorer");
+			row.append(body, send, skip);
+			el.pending.appendChild(row);
+		});
+
+		// Liste de la salle (côté droit)
+		el.schedPanel.classList.toggle("hidden", items.length === 0);
+		el.schedList.textContent = "";
+		const done = items.filter((i) => i.status === "sent" || i.status === "skipped").length;
+		el.schedProgress.textContent = items.length ? `${done} / ${items.length}` : "";
+		const duration = this.timerState ? Math.round(this.timerState.initialDurationMs / 60000) : 0;
+		const key = (i) => (i.trigger === "remaining" ? Math.max(0, duration - i.minutes) : i.minutes);
+		[...items]
+			.sort((a, b) => key(a) - key(b))
+			.forEach((item) => {
+				const li = document.createElement("li");
+				li.className = `scheduled-row scheduled-row--${item.status}`;
+				li.title = item.text;
+				const when = document.createElement("span");
+				when.className = "scheduled-row__when";
+				when.textContent = this.whenLabel(item);
+				const text = document.createElement("span");
+				text.className = "scheduled-row__text";
+				text.textContent = item.text;
+				const status = document.createElement("span");
+				status.className = "scheduled-row__status";
+				status.textContent = {
+					sent: tr("scheduled.statusSent", "Envoyé"),
+					skipped: tr("scheduled.statusSkipped", "Ignoré"),
+					pending: tr("scheduled.statusPending", "À valider"),
+					upcoming: item.mode === "propose" ? tr("scheduled.statusPropose", "Proposé") : tr("scheduled.statusAuto", "Auto"),
+				}[item.status];
+				li.append(when, text, status);
+				el.schedList.appendChild(li);
+			});
 	},
 
 	flushTeam() {
@@ -222,6 +336,7 @@ const sessionObj = {
 		this.renderResult(state, previous);
 		this.renderEndActions();
 		this.renderLog(state);
+		this.renderScheduled(state);
 
 		// Le statut du timer affiche le résultat
 		timerObj.sessionResult = state.result;

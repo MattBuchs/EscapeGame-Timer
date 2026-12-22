@@ -5,6 +5,7 @@ import utils, { writeFile } from "../../utils.js";
 // figée au chargement du module (vide s'il n'y avait aucune salle).
 const getRooms = () => (Array.isArray(utils.dataloaded) ? utils.dataloaded : []);
 import { notification } from "../UI/notification.js";
+import { tr as _t } from "../../translate.js";
 
 // const inputColor = document.querySelector("#update-color");
 // const buttons = document.querySelectorAll("button");
@@ -35,7 +36,7 @@ const utilsSettingsObj = {
 			inputsRadio.forEach((input) => {
 				input.disabled = true;
 				input.parentElement.style.opacity = "0.5";
-				input.parentElement.title = "🔒 Version PRO/BUSINESS requise";
+				input.parentElement.title = _t("msg.proRequired", "🔒 Version PRO/BUSINESS requise");
 			});
 		}
 
@@ -47,7 +48,7 @@ const utilsSettingsObj = {
 				// Vérifier la licence
 				if (!licenseManager.canUseFeature("timerPreference")) {
 					notification(
-						"🔒 Cette fonctionnalité est réservée à la version PRO.",
+						_t("msg.featureProOnly", "🔒 Cette fonctionnalité est réservée à la version PRO."),
 						"error",
 					);
 					return;
@@ -55,7 +56,7 @@ const utilsSettingsObj = {
 
 				await this.updatePreferenceTimer(input);
 				notification(
-					"La préférence du timer a été pris en compte.",
+					_t("msg.timerPrefSaved", "La préférence du timer a été prise en compte."),
 					"success",
 				);
 			});

@@ -123,6 +123,65 @@
 	</div>
 </form>
 
+<section id="scheduled-editor" class="scheduled-editor">
+	<header class="phrases-manage__header">
+		<h3 data-i18n="scheduled.editorTitle">Indices programmés</h3>
+		<p data-i18n="scheduled.editorSubtitle">
+			Des messages envoyés automatiquement (ou proposés) à un moment précis de la partie.
+		</p>
+	</header>
+
+	<div class="scheduled-editor__grid">
+		<ol id="scheduled-editor-list" class="scheduled-editor__list"></ol>
+		<p id="scheduled-editor-empty" class="scheduled-editor__empty" data-i18n="scheduled.empty">
+			Aucun indice programmé pour cette salle.
+		</p>
+
+		<form id="scheduled-form" class="scheduled-form phrase-card" autocomplete="off">
+			<h4 id="scheduled-form-title" class="phrase-card__title" data-i18n="scheduled.addTitle">Ajouter un indice programmé</h4>
+
+			<div class="scheduled-form__when">
+				<select id="scheduled-trigger">
+					<option value="elapsed" data-i18n="scheduled.triggerElapsed">Après</option>
+					<option value="remaining" data-i18n="scheduled.triggerRemaining">Quand il reste</option>
+				</select>
+				<input type="number" id="scheduled-minutes" min="0" max="1440" step="1" value="15" required />
+				<span data-i18n="scheduled.minutesUnit">min</span>
+				<span id="scheduled-when-hint" class="scheduled-form__hint" data-i18n="scheduled.elapsedHint">de jeu (pauses non comptées)</span>
+			</div>
+
+			<select id="scheduled-phrase" class="scheduled-form__phrase">
+				<option value="" data-i18n="scheduled.pickPhrase">Reprendre une phrase de la salle…</option>
+			</select>
+			<textarea
+				id="scheduled-text"
+				maxlength="230"
+				rows="3"
+				required
+				data-i18n-placeholder="scheduled.textPlaceholder"
+				placeholder="Texte affiché aux joueurs"
+			></textarea>
+
+			<div class="scheduled-form__options">
+				<label><input type="checkbox" id="scheduled-sound" checked /> <span data-i18n="scheduled.sound">Jouer la notification</span></label>
+				<label><input type="checkbox" id="scheduled-count" checked /> <span data-i18n="scheduled.countAsHint">Compter comme indice</span></label>
+				<label class="scheduled-form__mode">
+					<span data-i18n="scheduled.mode">Envoi</span>
+					<select id="scheduled-mode">
+						<option value="auto" data-i18n="scheduled.modeAuto">Automatique</option>
+						<option value="propose" data-i18n="scheduled.modePropose">Me le proposer d'abord</option>
+					</select>
+				</label>
+			</div>
+
+			<div class="scheduled-form__actions">
+				<button type="button" id="scheduled-cancel" class="btn btn--ghost btn--sm hidden" data-i18n="scheduled.cancelEdit">Annuler</button>
+				<button type="submit" id="scheduled-submit" class="btn btn--primary btn--sm" data-i18n="scheduled.add">Ajouter</button>
+			</div>
+		</form>
+	</div>
+</section>
+
 <section class="phrases-manage">
 	<header class="phrases-manage__header">
 		<h3 data-i18n="updateRoom.phrasesTitle">Phrases de la salle</h3>

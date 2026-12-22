@@ -9553,6 +9553,284 @@ body.player-body .timer2.is-ended:has(.timer2__end[data-outcome=defeat]) {
     transform: scale(1);
   }
 }
+#app .scheduled-pending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#app .scheduled-pending.hidden {
+  display: none;
+}
+
+#app .scheduled-due {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent);
+  background: var(--warn-soft);
+  animation: result-in 240ms var(--ease);
+}
+#app .scheduled-due__body {
+  flex: 1;
+  min-width: 0;
+}
+#app .scheduled-due__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+#app .scheduled-due__text {
+  margin-top: 2px;
+  color: var(--text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+#app .panel--scheduled.hidden {
+  display: none;
+}
+#app .panel--scheduled .panel__header {
+  margin-bottom: 8px;
+}
+
+#app .scheduled__progress {
+  font-size: 0.8rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+#app .scheduled-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+#app .scheduled-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "when status" "text text";
+  gap: 2px 8px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+#app .scheduled-row__when {
+  grid-area: when;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+#app .scheduled-row__text {
+  grid-area: text;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#app .scheduled-row__status {
+  grid-area: status;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-3);
+}
+#app .scheduled-row--sent, #app .scheduled-row--skipped {
+  opacity: 0.55;
+}
+#app .scheduled-row--sent #app .scheduled-row__status {
+  color: var(--ok);
+}
+#app .scheduled-row--pending #app .scheduled-row__status {
+  color: var(--warn);
+}
+
+#app .scheduled-editor {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad-x) 32px;
+}
+#app .scheduled-editor__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  grid-template-areas: "list form";
+  gap: 20px;
+  align-items: start;
+}
+#app .scheduled-editor__list, #app .scheduled-editor__empty {
+  grid-area: list;
+}
+#app .scheduled-editor__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#app .scheduled-editor__list.hidden {
+  display: none;
+}
+#app .scheduled-editor__empty {
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  color: var(--text-3);
+  text-align: center;
+}
+#app .scheduled-editor__empty.hidden {
+  display: none;
+}
+#app .scheduled-editor .scheduled-form {
+  grid-area: form;
+}
+
+#app .scheduled-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "when actions" "text actions" "tags actions";
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+#app .scheduled-item.is-editing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#app .scheduled-item__when {
+  grid-area: when;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+#app .scheduled-item__text {
+  grid-area: text;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+#app .scheduled-item__tags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+#app .scheduled-item__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#app .scheduled-item__delete.is-armed {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+#app .tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-2);
+}
+#app .tag--accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#app .tag--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+#app .scheduled-form textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+#app .scheduled-form__when {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-2);
+}
+#app .scheduled-form__when select {
+  width: auto;
+  min-width: 150px;
+}
+#app .scheduled-form__when input[type=number] {
+  width: 84px;
+}
+#app .scheduled-form__hint {
+  font-size: 0.82rem;
+  color: var(--text-3);
+}
+#app .scheduled-form__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+#app .scheduled-form__options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+#app .scheduled-form__options input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+#app .scheduled-form__options select {
+  width: auto;
+}
+#app .scheduled-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 1000px) {
+  #app .scheduled-editor__grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "form" "list";
+  }
+}
+#app .scheduled-form > .scheduled-form__when,
+#app .scheduled-form > .scheduled-form__options,
+#app .scheduled-form > .scheduled-form__actions {
+  flex-direction: row;
+  align-items: center;
+}
+
+#app .scheduled-form > .scheduled-form__when {
+  gap: 8px 10px;
+}
+#app .scheduled-form > .scheduled-form__when .scheduled-form__hint {
+  flex-basis: 100%;
+}
+
+#app .scheduled-form > .scheduled-form__actions {
+  justify-content: flex-end;
+}
+
 * {
   box-sizing: border-box;
 }

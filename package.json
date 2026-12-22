@@ -4,7 +4,7 @@
 	"description": "Un Timer conçue pour les escape game, ils peuvent gérer le temps de jeu la musique... Il y a 2 fenêtres une pour le maitre du jeu et une pour les joueurs.",
 	"main": "main.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1",
+		"test": "node --test \"test/unit/*.test.*\"",
 		"start": "electron .",
 		"compile-sass": "sass src/css/index.scss src/css/compilation/output.css",
 		"watch-sass": "sass --watch src/css/index.scss:src/css/compilation/output.css",
@@ -15,15 +15,16 @@
 		"build": "electron-builder --win",
 		"build:dir": "electron-builder --dir",
 		"postbuild": "npm run dev-mode",
-		"release": "npm run prebuild && electron-builder --win --publish never && npm run dev-mode"
+		"release": "npm run prebuild && electron-builder --win --publish never && npm run dev-mode",
+		"generate-icon": "electron scripts/generate-icon.js"
 	},
 	"build": {
 		"appId": "com.mattbuchs.gamemasteros",
 		"productName": "GameMaster OS",
 		"copyright": "Copyright © 2026 Matt Buchs",
-		"icon": "./public/img/logo-256.png",
+		"icon": "./public/img/app-icon.png",
 		"win": {
-			"icon": "./public/img/logo-256.png",
+			"icon": "./public/img/app-icon.ico",
 			"target": [
 				{
 					"target": "nsis",
@@ -46,7 +47,9 @@
 				"en_US",
 				"fr_FR"
 			],
-			"include": "build/installer.nsh"
+			"include": "build/installer.nsh",
+			"installerIcon": "./public/img/app-icon.ico",
+			"uninstallerIcon": "./public/img/app-icon.ico"
 		},
 		"files": [
 			"**/*",
@@ -82,7 +85,8 @@
 			"**/*.node",
 			"public/**/*",
 			"src/data/**/*"
-		]
+		],
+		"afterPack": "./scripts/after-pack.js"
 	},
 	"keywords": [],
 	"author": "Matt Buchs",
@@ -92,6 +96,7 @@
 		"electron-builder": "^26.0.12",
 		"electron-reload": "^2.0.0-alpha.1",
 		"javascript-obfuscator": "^5.1.0",
+		"rcedit": "^4.0.1",
 		"sass": "^1.69.7"
 	},
 	"dependencies": {

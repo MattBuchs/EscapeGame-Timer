@@ -29,6 +29,7 @@ import updateSoundObj from "./sounds/updateSound.js";
 import timerObj from "./timer/timer.js";
 import sessionObj from "./session/session.js";
 import rankingObj from "./ranking/ranking.js";
+import scheduledHintsObj from "./rooms/scheduledHints.js";
 
 // Fix resource paths for production
 import "../resourcePathFixer.js";
@@ -145,6 +146,7 @@ function initDOMDependentModules() {
 	messagesObj.init();
 	sessionObj.init();
 	rankingObj.init();
+	scheduledHintsObj.init();
 
 	// Exposer messagesObj globalement
 	window.messagesObj = messagesObj;

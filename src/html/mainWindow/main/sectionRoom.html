@@ -183,6 +183,9 @@
 				<h3 class="panel__title" data-i18n="room.messagesTitle">Message aux joueurs</h3>
 			</header>
 
+			<!-- Indices programmés en attente de validation -->
+			<div id="scheduled-pending" class="scheduled-pending hidden" aria-live="polite"></div>
+
 			<!-- Ce que voient les joueurs en ce moment -->
 			<div id="player-preview" class="live-message is-empty">
 				<span class="live-message__label">
@@ -330,6 +333,15 @@
 				<input type="checkbox" id="hints-show-player" checked />
 				<span data-i18n="session.showOnPlayer">Afficher sur l'écran joueurs</span>
 			</label>
+		</section>
+
+		<!-- Indices programmés de la salle -->
+		<section id="scheduled-panel" class="panel panel--scheduled hidden">
+			<header class="panel__header">
+				<h3 class="panel__title" data-i18n="scheduled.panelTitle">Programmés</h3>
+				<span id="scheduled-progress" class="scheduled__progress"></span>
+			</header>
+			<ol id="scheduled-list" class="scheduled-list"></ol>
 		</section>
 
 		<!-- Sons -->

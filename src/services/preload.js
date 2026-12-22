@@ -12,6 +12,7 @@ const crypto = require("crypto");
 
 const INVOKE_CHANNELS = [
 	"session-get",
+	"scheduled-resolve",
 	"game-end",
 	"game-end-cancel",
 	"results-save",
@@ -55,6 +56,7 @@ const SYNC_CHANNELS = [
 
 const SEND_CHANNELS = [
 	"session-hints-change",
+	"session-set-schedule",
 	"session-set-hint-limit",
 	"session-set-show-hints",
 	"session-set-team",
@@ -77,6 +79,8 @@ const SEND_CHANNELS = [
 
 const RECEIVE_CHANNELS = [
 	"session-state",
+	"scheduled-fired",
+	"scheduled-due",
 	"timer-state",
 	"timer-expired",
 	"send-message",

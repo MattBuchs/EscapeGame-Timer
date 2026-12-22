@@ -69,12 +69,28 @@ function setupIPCFunctions({
 	const sendToAll = (channel, ...args) =>
 		getWindows().forEach((win) => safeSend(win, channel, ...args));
 
+	/**
+	 * Message affiché aux joueurs. Pendant une partie, il compte comme un
+	 * indice, sauf si countAsHint vaut false (simple trace dans le journal).
+	 */
+	const sendPlayerMessage = (message, options = {}) => {
+		lastPlayerMessage = String(message ?? "").slice(0, 500);
+		sendToPlayers("send-message", lastPlayerMessage);
+		if (timerEngine.snapshot().status !== "idle") {
+			const extra = options.scheduled ? { scheduled: true } : {};
+			if (options.countAsHint === false) gameSession.logMessage(lastPlayerMessage, extra);
+			else gameSession.addHint(lastPlayerMessage, extra);
+		}
+	};
+
 	// Partie en cours : indices, fin de partie, journal, classement, reprise
 	const timerControl = registerSessionHandlers({
 		ipcMain,
 		dialog,
 		getMainWindow,
 		sendToAll,
+		sendToMain: (channel, ...args) => safeSend(getMainWindow(), channel, ...args),
+		sendPlayerMessage,
 		gameSession,
 		timerEngine,
 	});
@@ -178,15 +194,10 @@ function setupIPCFunctions({
 
 	// --- Messages joueurs ---
 
+	// Chaque message envoyé pendant la partie compte comme un indice,
+	// sauf si le Game Master a décoché « Compter comme indice »
 	ipcMain.on("send-message", (_, message, options = {}) => {
-		lastPlayerMessage = String(message ?? "").slice(0, 500);
-		sendToPlayers("send-message", lastPlayerMessage);
-		// Chaque message envoyé pendant la partie compte comme un indice,
-		// sauf si le Game Master a décoché « Compter comme indice »
-		if (timerEngine.snapshot().status !== "idle") {
-			if (options && options.countAsHint === false) gameSession.logMessage(lastPlayerMessage);
-			else gameSession.addHint(lastPlayerMessage);
-		}
+		sendPlayerMessage(message, { countAsHint: !(options && options.countAsHint === false) });
 	});
 
 	ipcMain.on("clear-message", () => {

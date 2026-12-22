@@ -3,6 +3,7 @@ import { loadPhrases } from "../phrases/deletePhrases.js";
 import editPhrasesObj from "../phrases/editPhrases.js";
 import { notification } from "../UI/notification.js";
 import roomsObj from "./rooms.js";
+import { tr as _t } from "../../translate.js";
 const { ipcRenderer } = window.electron;
 
 const btnUpdateRoom = document.querySelector("#update-timer");
@@ -83,9 +84,9 @@ const updateRoomObj = {
 				updateAmbientSoundList.disabled = true;
 				updateAmbientSoundList.parentElement.style.opacity = "0.5";
 				updateAmbientSoundList.parentElement.title =
-					"🔒 Version PRO/BUSINESS requise";
+					_t("msg.proRequired", "🔒 Version PRO/BUSINESS requise");
 				updateAmbientSoundList.title =
-					"🔒 Disponible en version PRO/BUSINESS";
+					_t("msg.proAvailable", "🔒 Disponible en version PRO/BUSINESS");
 			}
 
 			this.addValuesInInputs();
@@ -130,7 +131,7 @@ const updateRoomObj = {
 		}
 
 		if (hours === "00" && minutes === "00") {
-			notification("Le timer ne peut pas avoir une durée de 0.", "error");
+			notification(_t("msg.roomZeroDuration", "Le timer ne peut pas avoir une durée de 0."), "error");
 			return;
 		}
 
@@ -169,7 +170,7 @@ const updateRoomObj = {
 		// Rafraîchir la vue des rooms pour afficher immédiatement les nouvelles valeurs
 		roomsObj.loadRooms();
 
-		notification(`Le timer "${name}" a été modifié.`, "success");
+		notification(_t("msg.roomUpdated", "Le timer \"{name}\" a été modifié.", { name }), "success");
 		this.reloadTimer();
 	},
 

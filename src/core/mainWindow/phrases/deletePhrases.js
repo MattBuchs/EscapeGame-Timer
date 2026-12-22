@@ -2,6 +2,7 @@ import roomsObj from "../rooms/rooms.js";
 import { dataloaded, writeFile } from "../../utils.js";
 import { notification } from "../UI/notification.js";
 import phrasesAutocompleteObj from "./phrasesAutocomplete.js";
+import { tr as _t } from "../../translate.js";
 
 const selectDeletePhrase = document.querySelector("#select-delete_phrase");
 const deletePhraseForm = document.querySelector("#delete-phrase");
@@ -58,7 +59,7 @@ const deletePhrasesObj = {
         this.loadPhrases();
         roomsObj.loadOption();
 
-        notification("La phrase a été supprimée.", "success");
+        notification(_t("msg.phraseDeleted", "La phrase a été supprimée."), "success");
     },
 };
 

@@ -1,6 +1,7 @@
 const { ipcRenderer } = window.electron;
 import { notification } from "../UI/notification.js";
 import { sounds } from "./loadInput.js";
+import { tr as _t } from "../../translate.js";
 
 const manageSoundObj = {
 	endTimer: null,
@@ -131,7 +132,7 @@ const manageSoundObj = {
 		const soundValue = soundList.value;
 
 		if (!soundValue) {
-			return notification("Veuillez sélectionner un son.", "error");
+			return notification(_t("msg.pickSound", "Veuillez sélectionner un son."), "error");
 		}
 
 		const soundUrl = await ipcRenderer.invoke(
@@ -141,7 +142,7 @@ const manageSoundObj = {
 		);
 
 		if (!soundUrl) {
-			return notification("Impossible de trouver ce son.", "error");
+			return notification(_t("msg.soundNotFound", "Impossible de trouver ce son."), "error");
 		}
 
 		this[audioName] = new Audio(soundUrl);

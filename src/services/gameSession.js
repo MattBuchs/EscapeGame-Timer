@@ -16,8 +16,9 @@
  */
 const fs = require("fs");
 const crypto = require("crypto");
+const path = require("path");
 const { EventEmitter } = require("events");
-const { getDataPath } = require("./paths");
+const { normalizeSchedule, dueItems } = require("./scheduler");
 
 const SESSION_VERSION = 1;
 const MAX_EVENTS = 600;
@@ -75,23 +76,32 @@ function gameSeconds(state) {
 }
 
 class GameSession extends EventEmitter {
-	constructor(timerEngine) {
+	/**
+	 * @param {import("./timerEngine")} timerEngine
+	 * @param {object} [options]
+	 * @param {string} [options.dataDir] dossier des données (tests) ; par défaut userData/data
+	 */
+	constructor(timerEngine, options = {}) {
 		super();
 		this.timerEngine = timerEngine;
-		this.sessionFile = getDataPath("session.json");
-		this.resultsFile = getDataPath("results.json");
+		// Chargé à la demande : paths.js dépend d'Electron (absent dans les tests)
+		const dataDir = options.dataDir || require("./paths").getDataPath();
+		this.sessionFile = path.join(dataDir, "session.json");
+		this.resultsFile = path.join(dataDir, "results.json");
 		this.showHintsOnPlayer = true;
 		this.lastPersistAt = 0;
 		this.recovery = this._readRecovery();
 		this.room = { id: null, name: "", hintLimit: 0 };
+		this.schedule = [];
 		this.teamName = "";
 		this._clear();
 
 		timerEngine.on("state", (state) => {
 			// Pendant la partie, l'état est rafraîchi toutes les ~2 s : en cas de
 			// plantage on perd au plus ces quelques secondes.
-			if (state.status === "running" && Date.now() - this.lastPersistAt >= PERSIST_EVERY_MS) {
-				this.persist();
+			if (state.status === "running") {
+				this.checkSchedule(state);
+				if (Date.now() - this.lastPersistAt >= PERSIST_EVERY_MS) this.persist();
 			}
 		});
 		timerEngine.on("expired", () => this.log("timeUp"));
@@ -106,6 +116,8 @@ class GameSession extends EventEmitter {
 		this.events = [];
 		this.result = null;
 		this.savedResultId = null;
+		// Indices programmés : id -> "sent" | "skipped" | "pending"
+		this.fired = {};
 	}
 
 	/** Une salle est ouverte (ou rouverte) : nouvelle partie, rien de lancé. */
@@ -115,10 +127,51 @@ class GameSession extends EventEmitter {
 			name: cleanText(room.name, 120),
 			hintLimit: clampInt(room.hintLimit, 0, MAX_HINT_LIMIT, 0),
 		};
+		this.schedule = normalizeSchedule(room.schedule);
 		this.teamName = "";
 		this._clear();
 		this.persist();
 		this._emit();
+	}
+
+	// --- Indices programmés ---
+
+	/** Liste modifiée dans « Modifier la salle » : prise en compte tout de suite. */
+	setSchedule(list) {
+		this.schedule = normalizeSchedule(list);
+		this.persist();
+		this._emit();
+	}
+
+	checkSchedule(state = this.timerEngine.snapshot()) {
+		if (this.isEnded || !this.id) return;
+		for (const item of dueItems(this.schedule, this.fired, state)) {
+			if (item.mode === "auto") {
+				this.fired[item.id] = "sent";
+				this.emit("scheduled-send", item);
+			} else {
+				this.fired[item.id] = "pending";
+				this.persist();
+				this._emit();
+				this.emit("scheduled-due", item);
+			}
+		}
+	}
+
+	/**
+	 * Réponse du Game Master à une proposition : "send" ou "skip".
+	 * Renvoie l'élément à envoyer (send) ou null.
+	 */
+	resolveScheduled(id, action) {
+		const item = this.schedule.find((s) => s.id === id);
+		if (!item || this.fired[id] !== "pending") return null;
+		if (action === "send") {
+			this.fired[id] = "sent";
+			return item;
+		}
+		this.fired[id] = "skipped";
+		this.log("scheduledSkipped", { text: item.text });
+		return null;
 	}
 
 	/** Réinitialisation du timer : la partie repart de zéro dans la même salle. */
@@ -143,6 +196,8 @@ class GameSession extends EventEmitter {
 		} else if (previousStatus === "paused") {
 			this.log("resume");
 		}
+		// Un indice « après 0 min » part dès le lancement, sans attendre le tic suivant
+		this.checkSchedule();
 	}
 
 	onPause(previousStatus) {
@@ -159,10 +214,10 @@ class GameSession extends EventEmitter {
 
 	// --- Indices ---
 
-	addHint(text) {
+	addHint(text, extra = {}) {
 		if (this.isEnded) return;
 		this.hints = Math.min(999, this.hints + 1);
-		this.log("hint", { text: cleanText(text, 500), count: this.hints });
+		this.log("hint", { text: cleanText(text, 500), count: this.hints, ...extra });
 	}
 
 	changeHints(delta) {
@@ -191,9 +246,9 @@ class GameSession extends EventEmitter {
 	}
 
 	/** Message envoyé sans le compter comme indice : simple trace dans le journal. */
-	logMessage(text) {
+	logMessage(text, extra = {}) {
 		if (!this.id) return;
-		this.log("message", { text: cleanText(text, 500) });
+		this.log("message", { text: cleanText(text, 500), ...extra });
 	}
 
 	// --- Fin de partie ---
@@ -261,6 +316,7 @@ class GameSession extends EventEmitter {
 			result: this.result,
 			saved: !!this.savedResultId,
 			showHintsOnPlayer: this.showHintsOnPlayer,
+			scheduled: this.schedule.map((item) => ({ ...item, status: this.fired[item.id] || "upcoming" })),
 		};
 	}
 
@@ -281,7 +337,7 @@ class GameSession extends EventEmitter {
 			writeJsonAtomic(this.sessionFile, {
 				version: SESSION_VERSION,
 				savedAt: Date.now(),
-				room: this.room,
+				room: { ...this.room, schedule: this.schedule },
 				session: {
 					id: this.id,
 					startedAt: this.startedAt,
@@ -290,6 +346,7 @@ class GameSession extends EventEmitter {
 					events: this.events,
 					result: this.result,
 					savedResultId: this.savedResultId,
+					fired: this.fired,
 				},
 				timer: {
 					status: timer.status,
@@ -365,6 +422,8 @@ class GameSession extends EventEmitter {
 			name: cleanText(room.name, 120),
 			hintLimit: clampInt(room.hintLimit, 0, MAX_HINT_LIMIT, 0),
 		};
+		this.schedule = normalizeSchedule(room.schedule);
+		this.fired = session.fired && typeof session.fired === "object" ? { ...session.fired } : {};
 		this.teamName = cleanText(session.teamName, MAX_TEAM_NAME);
 		this.id = session.id;
 		this.startedAt = Number(session.startedAt) || Date.now();

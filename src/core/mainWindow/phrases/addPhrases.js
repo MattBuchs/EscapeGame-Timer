@@ -3,6 +3,7 @@ import { closeModal, dataloaded, openModal, writeFile } from "../../utils.js";
 import roomsObj from "../rooms/rooms.js";
 import { notification } from "../UI/notification.js";
 import phrasesAutocompleteObj from "./phrasesAutocomplete.js";
+import { tr as _t } from "../../translate.js";
 
 const containerRoom = document.querySelector("#container-room");
 const btnAddPhrases = document.querySelector("#btn-add_phrases");
@@ -120,7 +121,7 @@ const addPhrasesObj = {
 			button.type = "button";
 			button.className = "category-icon-btn";
 			button.textContent = icon;
-			button.title = "Ajouter cet icône";
+			button.title = _t("msg.addIcon", "Ajouter cette icône");
 			button.addEventListener("click", () => {
 				if (categoryInput) {
 					// Ajouter l'icône au début du texte s'il n'y en a pas déjà
@@ -142,7 +143,7 @@ const addPhrasesObj = {
 		const value = phrases.value.trim();
 
 		if (!value) {
-			notification("Veuillez entrer une phrase.", "error");
+			notification(_t("msg.phraseEmpty", "Veuillez entrer une phrase."), "error");
 			return;
 		}
 
@@ -155,7 +156,7 @@ const addPhrasesObj = {
 			const maxPhrases =
 				licenseManager?.getFreeFeatures()?.maxPhrases || 5;
 			notification(
-				`🔒 Version FREE : maximum ${maxPhrases} phrases autorisées. Passez à la version PRO pour des phrases illimitées !`,
+				_t("msg.freePhraseLimit", "🔒 Version FREE : {max} phrases maximum. Passez à la version PRO pour des phrases illimitées !", { max: maxPhrases }),
 				"error",
 			);
 			return;
@@ -194,7 +195,7 @@ const addPhrasesObj = {
 			(p) => (typeof p === "string" ? p : p.text) === value,
 		);
 		if (phraseExists) {
-			notification("Cette phrase existe déjà.", "warning");
+			notification(_t("msg.phraseExists", "Cette phrase existe déjà."), "warning");
 			return;
 		}
 
@@ -214,7 +215,7 @@ const addPhrasesObj = {
 		this.initCategorySelect();
 
 		closeModal(modalAddPhrases, btnAddPhrases);
-		notification("La phrase a été ajoutée au timer.", "success");
+		notification(_t("msg.phraseAdded", "La phrase a été ajoutée à la salle."), "success");
 	},
 
 	loadOption(data) {

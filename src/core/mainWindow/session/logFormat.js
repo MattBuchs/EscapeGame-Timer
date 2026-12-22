@@ -18,6 +18,9 @@ const EVENT_TEXTS = {
 	resume: ["session.ev.resume", "Reprise"],
 	adjust: ["session.ev.adjust", "Temps ajusté : {delta}"],
 	hint: ["session.ev.hint", "Indice n°{count} : {text}"],
+	hintScheduled: ["session.ev.hintScheduled", "Indice programmé n°{count} : {text}"],
+	messageScheduled: ["session.ev.messageScheduled", "Message programmé : {text}"],
+	scheduledSkipped: ["session.ev.scheduledSkipped", "Indice programmé ignoré : {text}"],
 	hintCorrection: ["session.ev.hintCorrection", "Compteur d'indices corrigé : {count}"],
 	message: ["session.ev.message", "Message : {text}"],
 	timeUp: ["session.ev.timeUp", "Temps écoulé"],
@@ -31,6 +34,7 @@ const EVENT_TEXTS = {
 /** Catégorie visuelle d'un évènement (couleur de la pastille). */
 export function eventKind(type) {
 	if (type === "hint" || type === "hintCorrection" || type === "message") return "hint";
+	if (type === "scheduledSkipped") return "neutral";
 	if (type === "adjust") return "adjust";
 	if (type === "victory" || type === "saved") return "ok";
 	if (type === "defeat" || type === "timeUp") return "danger";
@@ -44,7 +48,9 @@ export function minutesLabel(deltaMs) {
 }
 
 export function eventText(event) {
-	const [key, fallback] = EVENT_TEXTS[event.type] || [null, event.type];
+	const type =
+		event.scheduled && (event.type === "hint" || event.type === "message") ? `${event.type}Scheduled` : event.type;
+	const [key, fallback] = EVENT_TEXTS[type] || [null, event.type];
 	const params = {
 		count: event.count ?? "",
 		text: event.text ?? "",

@@ -28,6 +28,9 @@ const TEXTS = {
 			resume: "Reprise",
 			adjust: "Temps ajusté : {delta}",
 			hint: "Indice n°{count} : {text}",
+			hintScheduled: "Indice programmé n°{count} : {text}",
+			messageScheduled: "Message programmé : {text}",
+			scheduledSkipped: "Indice programmé ignoré : {text}",
 			hintCorrection: "Compteur d'indices corrigé : {count}",
 			message: "Message : {text}",
 			timeUp: "Temps écoulé",
@@ -60,6 +63,9 @@ const TEXTS = {
 			resume: "Resumed",
 			adjust: "Time adjusted: {delta}",
 			hint: "Hint #{count}: {text}",
+			hintScheduled: "Scheduled hint #{count}: {text}",
+			messageScheduled: "Scheduled message: {text}",
+			scheduledSkipped: "Scheduled hint skipped: {text}",
 			hintCorrection: "Hint counter corrected: {count}",
 			message: "Message: {text}",
 			timeUp: "Time is up",
@@ -106,7 +112,9 @@ function fill(template, params) {
 }
 
 function eventText(event, t) {
-	const template = t.events[event.type] || event.type;
+	const type =
+		event.scheduled && (event.type === "hint" || event.type === "message") ? `${event.type}Scheduled` : event.type;
+	const template = t.events[type] || event.type;
 	return fill(template, {
 		count: event.count ?? "",
 		text: event.text ?? "",
@@ -158,8 +166,32 @@ function safeFilePart(value) {
 		.slice(0, 40);
 }
 
-function registerSessionHandlers({ ipcMain, dialog, getMainWindow, sendToAll, gameSession, timerEngine }) {
+function registerSessionHandlers({
+	ipcMain,
+	dialog,
+	getMainWindow,
+	sendToAll,
+	sendToMain,
+	sendPlayerMessage,
+	gameSession,
+	timerEngine,
+}) {
 	gameSession.on("state", (state) => sendToAll("session-state", state));
+
+	// --- Indices programmés ---
+	const deliverScheduled = (item) => {
+		sendPlayerMessage(item.text, { countAsHint: item.countAsHint, scheduled: true });
+		// Le Game Master voit le message partir (aperçu, son, notification)
+		sendToMain("scheduled-fired", item);
+	};
+	gameSession.on("scheduled-send", deliverScheduled);
+	gameSession.on("scheduled-due", (item) => sendToMain("scheduled-due", item));
+	ipcMain.on("session-set-schedule", (_, list) => gameSession.setSchedule(list));
+	ipcMain.handle("scheduled-resolve", (_, id, action) => {
+		const item = gameSession.resolveScheduled(String(id), action === "send" ? "send" : "skip");
+		if (item) deliverScheduled(item);
+		return !!item;
+	});
 
 	// Préférence d'affichage lue au démarrage
 	try {

@@ -2,6 +2,7 @@ const { ipcRenderer } = window.electron;
 import utils from "../../utils.js";
 import addPhrasesObj from "../phrases/addPhrases.js";
 import utilsSettingsObj from "../settings/utilsSettings.js";
+import { tr as _t } from "../../translate.js";
 
 const containerRoom = document.querySelector("#container-room");
 const containerBtnRooms = document.querySelector("#container-btn_rooms");
@@ -186,7 +187,7 @@ const roomsObj = {
 			btnAmbient.disabled = true;
 			if (!canUseAmbient) {
 				btnAmbient.title =
-					"🔒 Son ambiant disponible en version PRO/BUSINESS";
+					_t("msg.ambientPro", "🔒 Son ambiant disponible en version PRO/BUSINESS");
 			}
 		}
 
@@ -203,6 +204,7 @@ const roomsObj = {
 				id: idOfRoom,
 				name: room.name,
 				hintLimit: Number(room.hint_limit) || 0,
+				schedule: Array.isArray(room.scheduled_hints) ? room.scheduled_hints : [],
 			},
 		);
 		this.updateRangeAndSound(idOfRoom);

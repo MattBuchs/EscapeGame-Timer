@@ -4,6 +4,7 @@ import addRoomObj from "../rooms/addRooms.js";
 import updateRoomObj from "../rooms/updateRoom.js";
 import { notification } from "../UI/notification.js";
 import deleteSongFileObj from "./deleteSongFile.js";
+import { tr as _t } from "../../translate.js";
 
 const btnAddFileEndTimer = document.querySelector("#btn-add_file-endtimer");
 const btnAddFileNotification = document.querySelector(
@@ -43,7 +44,7 @@ const uploadFilesObj = {
 
 		if (!result.success) {
 			return notification(
-				`Le fichier ${file.name} est déja présent.`,
+				_t("msg.fileExists", "Le fichier {name} est déjà présent.", { name: file.name }),
 				"error",
 			);
 		}
@@ -52,7 +53,7 @@ const uploadFilesObj = {
 		addRoomObj.isOptionCreatedInAddRoom = false;
 		updateRoomObj.isOptionCreatedInUpdateRoom = false;
 
-		notification(`Le fichier ${file.name} a été ajouté.`, "success");
+		notification(_t("msg.fileAdded", "Le fichier {name} a été ajouté.", { name: file.name }), "success");
 	},
 
 	async uploadFiles(files, pathName) {
@@ -64,17 +65,17 @@ const uploadFilesObj = {
 		for (const file of Array.from(files)) {
 			if (file.size === 0) {
 				notification(
-					"Une erreur est survenue, veuillez réésayer.",
+					_t("msg.genericError", "Une erreur est survenue, veuillez réessayer."),
 					"error",
 				);
 				continue;
 			}
 			if (file.type !== "audio/mpeg") {
-				notification("Le fichier n'est pas de type audio.", "error");
+				notification(_t("msg.notAudio", "Le fichier n'est pas un fichier audio."), "error");
 				continue;
 			}
 			if (file.size > this.MAX_FILE_SIZE) {
-				notification("Le fichier est trop volumineux.", "error");
+				notification(_t("msg.fileTooBig", "Le fichier est trop volumineux."), "error");
 				continue;
 			}
 

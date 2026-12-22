@@ -4,8 +4,12 @@ const { app, screen, dialog, powerSaveBlocker } = require("electron");
 require("dotenv").config();
 
 // Configuration de l'Application User Model ID pour Windows
+// En développement, un identifiant distinct : sinon Windows reprend l'icône du
+// raccourci de l'app installée (même identifiant) dans la barre des tâches.
 if (process.platform === "win32") {
-	app.setAppUserModelId("com.mattbuchs.gamemasteros");
+	app.setAppUserModelId(
+		app.isPackaged ? "com.mattbuchs.gamemasteros" : "com.mattbuchs.gamemasteros.dev",
+	);
 }
 
 const {

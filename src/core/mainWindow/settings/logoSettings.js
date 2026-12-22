@@ -5,6 +5,7 @@
 
 const { ipcRenderer, fs, path } = window.electron;
 import { notification } from "../UI/notification.js";
+import { tr as _t } from "../../translate.js";
 
 const logoSettingsObj = {
 	hideLogoCheckbox: null,
@@ -40,7 +41,7 @@ const logoSettingsObj = {
 				if (!licenseManager || !licenseManager.isPro()) {
 					this.hideLogoCheckbox.checked = false;
 					notification(
-						"🔒 Cette fonctionnalité est réservée aux versions PRO/BUSINESS.",
+						_t("msg.featurePro", "🔒 Cette fonctionnalité est réservée aux versions PRO/BUSINESS."),
 						"error",
 					);
 					return;
@@ -53,7 +54,7 @@ const logoSettingsObj = {
 			this.uploadLogoBtn.addEventListener("click", () => {
 				if (!licenseManager || !licenseManager.isPro()) {
 					notification(
-						"🔒 Le logo personnalisé est réservé aux versions PRO/BUSINESS.",
+						_t("msg.logoPro", "🔒 Le logo personnalisé est réservé aux versions PRO/BUSINESS."),
 						"error",
 					);
 					return;
@@ -78,7 +79,7 @@ const logoSettingsObj = {
 			this.hideLogoCheckbox.disabled = true;
 			this.hideLogoCheckbox.parentElement.style.opacity = "0.5";
 			this.hideLogoCheckbox.parentElement.title =
-				"🔒 Version PRO/BUSINESS requise";
+				_t("msg.proRequired", "🔒 Version PRO/BUSINESS requise");
 		}
 
 		// Restreindre le logo personnalisé (PRO/BUSINESS)
@@ -86,7 +87,7 @@ const logoSettingsObj = {
 			if (this.uploadLogoBtn) {
 				this.uploadLogoBtn.disabled = true;
 				this.uploadLogoBtn.style.opacity = "0.5";
-				this.uploadLogoBtn.title = "🔒 Version PRO/BUSINESS requise";
+				this.uploadLogoBtn.title = _t("msg.proRequired", "🔒 Version PRO/BUSINESS requise");
 			}
 			if (this.customLogoContainer) {
 				this.customLogoContainer.style.opacity = "0.5";
@@ -127,8 +128,8 @@ const logoSettingsObj = {
 
 		notification(
 			isHidden
-				? "Le logo sera masqué sur la fenêtre secondaire"
-				: "Le logo sera affiché sur la fenêtre secondaire",
+				? _t("msg.logoHidden", "Le logo sera masqué sur l'écran joueurs.")
+				: _t("msg.logoShown", "Le logo sera affiché sur l'écran joueurs."),
 			"success",
 		);
 	},
@@ -136,7 +137,7 @@ const logoSettingsObj = {
 	async uploadCustomLogo() {
 		try {
 			const result = await ipcRenderer.invoke("open-file-dialog", {
-				title: "Sélectionner un logo",
+				title: _t("msg.pickLogo", "Sélectionner un logo"),
 				filters: [
 					{
 						name: "Images",
@@ -156,7 +157,7 @@ const logoSettingsObj = {
 		} catch (error) {
 			console.error("Erreur dans uploadCustomLogo:", error);
 			notification(
-				"Erreur lors de l'ouverture du sélecteur de fichier",
+				_t("msg.fileDialogError", "Impossible d'ouvrir le sélecteur de fichier."),
 				"error",
 			);
 		}
@@ -188,7 +189,7 @@ const logoSettingsObj = {
 				ipcRenderer.send("reload-second-window");
 			}, 200);
 
-			notification("Logo personnalisé ajouté avec succès !", "success");
+			notification(_t("msg.logoAdded", "Logo personnalisé ajouté."), "success");
 		} catch (error) {
 			console.error("Erreur lors de l'upload du logo:", error);
 			notification(
@@ -238,7 +239,7 @@ const logoSettingsObj = {
 			ipcRenderer.send("reload-second-window");
 		}, 200);
 
-		notification("Logo personnalisé supprimé", "success");
+		notification(_t("msg.logoRemoved", "Logo personnalisé supprimé."), "success");
 	},
 
 	updatePremiumBadgesVisibility(licenseManager) {
@@ -277,7 +278,7 @@ const logoSettingsObj = {
 
 			if (!licenseManager || !licenseManager.isPro()) {
 				notification(
-					"🔒 Le logo personnalisé est réservé aux versions PRO/BUSINESS.",
+					_t("msg.logoPro", "🔒 Le logo personnalisé est réservé aux versions PRO/BUSINESS."),
 					"error",
 				);
 				return;
@@ -292,7 +293,7 @@ const logoSettingsObj = {
 
 			if (!validExtensions.includes(ext)) {
 				notification(
-					"Format de fichier non supporté. Utilisez PNG, JPG, JPEG, SVG ou WEBP.",
+					_t("msg.logoFormat", "Format de fichier non supporté. Utilisez PNG, JPG, JPEG, SVG ou WEBP."),
 					"error",
 				);
 				return;

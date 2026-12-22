@@ -1,6 +1,7 @@
 const { BrowserWindow, screen, app, shell } = require("electron");
 const path = require("path");
-const icon = path.join(__dirname, "../../public/img/AngelsGame.ico");
+// Icône GameMaster OS (régénérable avec « npm run generate-icon »)
+const icon = path.join(__dirname, "../../public/img/app-icon.ico");
 const preload = path.join(__dirname, "preload.js");
 
 const isDev = !app.isPackaged;

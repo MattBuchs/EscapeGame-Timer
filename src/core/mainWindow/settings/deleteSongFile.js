@@ -1,6 +1,7 @@
 const { ipcRenderer } = window.electron;
 import { dataloaded, writeFile } from "../../utils.js";
 import { notification } from "../UI/notification.js";
+import { tr as _t } from "../../translate.js";
 
 const selectDeleteSong = document.querySelector("#delete-song");
 const btnDeleteSong = document.querySelector("#validate-delete_song");
@@ -95,14 +96,14 @@ const deleteSongFileObj = {
 
 		if (!deleted) {
 			notification(
-				`Impossible de supprimer le son "${soundName}".`,
+				_t("msg.soundDeleteError", "Impossible de supprimer le son \"{name}\".", { name: soundName }),
 				"error",
 			);
 			return;
 		}
 
 		await this.loadSong();
-		notification(`Le son "${soundName}" a été supprimé.`, "success");
+		notification(_t("msg.soundDeleted", "Le son \"{name}\" a été supprimé.", { name: soundName }), "success");
 	},
 
 	checkSoundIsNotInATimer(soundName, index) {
