@@ -36,6 +36,7 @@ import "../resourcePathFixer.js";
 import "./UI/rangeFill.js";
 import { initZoom } from "./UI/zoom.js";
 import { initCockpitLayout } from "./UI/cockpitLayout.js";
+import { initUpdates } from "./UI/updates.js";
 import { initBackup } from "./settings/backup.js";
 import {
 	applyCustomTheme,
@@ -222,6 +223,9 @@ initSecondWindowInfo();
 
 // Zoom de l'interface (confort de lecture)
 initZoom();
+
+// Mises à jour automatiques (Paramètres → Mises à jour)
+initUpdates();
 
 // Sauvegarde / restauration des données
 initBackup();

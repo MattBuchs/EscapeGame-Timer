@@ -1098,3 +1098,151 @@ body[data-theme="light"] #app {
 		color: var(--text-2);
 	}
 }
+
+// ---------------------------------------------------------------
+// Mises à jour automatiques
+// ---------------------------------------------------------------
+#app .update-badge {
+	position: fixed;
+	left: 14px;
+	bottom: 94px;
+	z-index: 1030;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: calc(var(--sidebar-w) - 28px);
+	height: 34px;
+	padding: 0 12px;
+	border-radius: var(--r-sm);
+	border-width: 1px;
+	border-style: solid;
+	border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+	background: color-mix(in srgb, var(--ok) 16%, var(--surface));
+	color: var(--text);
+	font-family: var(--font-ui);
+	font-size: 0.82rem;
+	font-weight: 600;
+	cursor: pointer;
+
+	&::before {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--ok);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent);
+	}
+
+	&:hover {
+		background: color-mix(in srgb, var(--ok) 26%, var(--surface));
+	}
+
+	&.hidden {
+		display: none;
+	}
+}
+
+#app .update-settings {
+	&__row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px 24px;
+		flex-wrap: wrap;
+	}
+
+	&__info {
+		flex: 1 1 320px;
+		min-width: 0;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	&__version {
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	&__status {
+		margin-top: 4px !important;
+		color: var(--text-2);
+		line-height: 1.45;
+
+		&[data-status="downloaded"] {
+			color: var(--ok);
+			font-weight: 600;
+		}
+
+		&[data-status="error"] {
+			color: var(--warn);
+		}
+	}
+
+	&__checked {
+		margin-top: 4px !important;
+		font-size: 0.8rem;
+		color: var(--text-3);
+	}
+
+	&__progress {
+		max-width: 360px;
+		height: 6px;
+		margin-top: 10px;
+		border-radius: 999px;
+		background: var(--line);
+		overflow: hidden;
+
+		&.hidden {
+			display: none;
+		}
+	}
+
+	&__bar {
+		height: 100%;
+		width: 0;
+		border-radius: inherit;
+		background: var(--accent);
+		transition: width 0.3s ease;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		.hidden {
+			display: none;
+		}
+	}
+
+	&__auto {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		margin: 18px 0 0;
+		cursor: pointer;
+		color: var(--text);
+
+		input[type="checkbox"] {
+			flex: none;
+			width: 16px;
+			height: 16px;
+			margin: 3px 0 0;
+			accent-color: var(--accent);
+		}
+
+		> span {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+
+		small {
+			font-size: 0.8rem;
+			color: var(--text-3);
+		}
+	}
+}

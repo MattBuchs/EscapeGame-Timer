@@ -4,7 +4,7 @@
  * full Node integration (require, fs, child_process, etc. would otherwise
  * be reachable from any page script, including an injected/XSS one).
  */
-const { contextBridge, ipcRenderer, shell, webFrame } = require("electron");
+const { contextBridge, ipcRenderer, shell, webFrame, webUtils } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -13,6 +13,11 @@ const crypto = require("crypto");
 const INVOKE_CHANNELS = [
 	"session-get",
 	"scheduled-resolve",
+	"update-get-state",
+	"update-check",
+	"update-download",
+	"update-install",
+	"update-set-auto",
 	"game-end",
 	"game-end-cancel",
 	"results-save",
@@ -81,6 +86,7 @@ const RECEIVE_CHANNELS = [
 	"session-state",
 	"scheduled-fired",
 	"scheduled-due",
+	"update-state",
 	"timer-state",
 	"timer-expired",
 	"send-message",
@@ -158,6 +164,16 @@ contextBridge.exposeInMainWorld("electron", {
 		removeListener: (channel, listener) => {
 			assertChannel(RECEIVE_CHANNELS, channel);
 			ipcRenderer.removeListener(channel, listener);
+		},
+	},
+	// Chemin d'un fichier glissé-déposé (File.path n'existe plus depuis Electron 32)
+	files: {
+		getPath: (file) => {
+			try {
+				return webUtils.getPathForFile(file) || "";
+			} catch {
+				return "";
+			}
 		},
 	},
 	shell: {

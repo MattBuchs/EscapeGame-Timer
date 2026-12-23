@@ -286,10 +286,12 @@ const logoSettingsObj = {
 
 			const file = e.dataTransfer.files[0];
 			if (!file) return;
+			const filePath = window.electron.files.getPath(file);
+			if (!filePath) return;
 
 			// Vérifier que c'est une image
 			const validExtensions = [".png", ".jpg", ".jpeg", ".svg", ".webp"];
-			const ext = path.extname(file.path).toLowerCase();
+			const ext = path.extname(filePath).toLowerCase();
 
 			if (!validExtensions.includes(ext)) {
 				notification(
@@ -299,7 +301,7 @@ const logoSettingsObj = {
 				return;
 			}
 
-			await this.saveCustomLogo(file.path);
+			await this.saveCustomLogo(filePath);
 		});
 	},
 };

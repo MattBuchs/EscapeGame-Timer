@@ -8545,6 +8545,130 @@ body[data-theme=light] #app .settingsRooms__section--drop img {
   color: var(--text-2);
 }
 
+#app .update-badge {
+  position: fixed;
+  left: 14px;
+  bottom: 94px;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(var(--sidebar-w) - 28px);
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border-width: 1px;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, var(--surface));
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#app .update-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent);
+}
+#app .update-badge:hover {
+  background: color-mix(in srgb, var(--ok) 26%, var(--surface));
+}
+#app .update-badge.hidden {
+  display: none;
+}
+
+#app .update-settings__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+#app .update-settings__info {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+#app .update-settings__info p {
+  margin: 0;
+}
+#app .update-settings__version {
+  font-weight: 600;
+  color: var(--text);
+}
+#app .update-settings__status {
+  margin-top: 4px !important;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+#app .update-settings__status[data-status=downloaded] {
+  color: var(--ok);
+  font-weight: 600;
+}
+#app .update-settings__status[data-status=error] {
+  color: var(--warn);
+}
+#app .update-settings__checked {
+  margin-top: 4px !important;
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+#app .update-settings__progress {
+  max-width: 360px;
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+#app .update-settings__progress.hidden {
+  display: none;
+}
+#app .update-settings__bar {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+#app .update-settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#app .update-settings__actions .hidden {
+  display: none;
+}
+#app .update-settings__auto {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0 0;
+  cursor: pointer;
+  color: var(--text);
+}
+#app .update-settings__auto input[type=checkbox] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+#app .update-settings__auto > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#app .update-settings__auto small {
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
 #app .btn--success {
   background: var(--ok);
   color: #04140a;

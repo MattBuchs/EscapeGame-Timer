@@ -19,6 +19,7 @@ const {
 const setupIPCFunctions = require("./src/services/ipcFunctions");
 const TimerEngine = require("./src/services/timerEngine");
 const GameSession = require("./src/services/gameSession");
+const { initAutoUpdater } = require("./src/services/autoUpdater");
 const {
 	ensureUserDataInitialized,
 	ensureUserFoldersExist,
@@ -122,6 +123,9 @@ app.whenReady().then(() => {
 	gameSession = new GameSession(timerEngine);
 	setupIPCFunctions({ getWindows, getMainWindow, getPlayerWindow, timerEngine, gameSession });
 	watchDisplayChanges(getPlayerWindow);
+
+	// Mises à jour automatiques (version installée uniquement)
+	initAutoUpdater({ getMainWindow, timerEngine, gameSession });
 
 	// L'écran joueurs ne doit jamais se mettre en veille pendant une session
 	powerSaveId = powerSaveBlocker.start("prevent-display-sleep");

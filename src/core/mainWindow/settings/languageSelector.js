@@ -52,6 +52,8 @@
 
 		// Recharger toutes les traductions sur la page
 		i18n.translatePage();
+		// Pour les textes calculés par les modules (avec paramètres)
+		document.dispatchEvent(new CustomEvent("languageChanged", { detail: { locale } }));
 
 		// Notifier les autres fenêtres du changement de langue
 		ipcRenderer.send("language-changed", locale);

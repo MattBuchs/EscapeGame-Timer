@@ -37,7 +37,8 @@ const uploadFilesObj = {
 		// Le fichier est copié par le processus principal directement dans le
 		// dossier utilisateur (jamais dans le dossier d'installation de l'app).
 		const result = await ipcRenderer.invoke("save-sound-file", {
-			sourcePath: file.path,
+			// Fichier choisi dans la boîte de dialogue (path) ou glissé-déposé (File)
+			sourcePath: file.path || window.electron.files.getPath(file),
 			category: pathName,
 			fileName: file.name,
 		});
