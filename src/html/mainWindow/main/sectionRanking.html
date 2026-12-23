@@ -1,0 +1,110 @@
+<div class="ranking">
+	<header class="ranking__header">
+		<div>
+			<span class="eyebrow" data-i18n="ranking.eyebrow">Résultats</span>
+			<h2 class="ranking__title" data-i18n="ranking.title">Classement</h2>
+			<p class="ranking__subtitle" data-i18n="ranking.subtitle">
+				Les parties dont le temps a été sauvegardé en fin de partie.
+			</p>
+		</div>
+		<div class="ranking__filters">
+			<label class="ranking__filter">
+				<span data-i18n="ranking.room">Salle</span>
+				<select id="ranking-room"></select>
+			</label>
+			<label class="ranking__filter">
+				<span data-i18n="ranking.period">Période</span>
+				<select id="ranking-period">
+					<option value="all" data-i18n="ranking.periodAll">Depuis le début</option>
+					<option value="7" data-i18n="ranking.period7">7 derniers jours</option>
+					<option value="30" data-i18n="ranking.period30">30 derniers jours</option>
+					<option value="365" data-i18n="ranking.period365">12 derniers mois</option>
+				</select>
+			</label>
+		</div>
+	</header>
+
+	<!-- Chiffres clés -->
+	<div class="ranking__stats">
+		<div class="stat">
+			<span class="stat__label" data-i18n="ranking.statGames">Parties</span>
+			<span id="stat-games" class="stat__value">0</span>
+		</div>
+		<div class="stat">
+			<span class="stat__label" data-i18n="ranking.statSuccess">Taux de réussite</span>
+			<span id="stat-success" class="stat__value">—</span>
+		</div>
+		<div class="stat">
+			<span class="stat__label" data-i18n="ranking.statBest">Meilleur temps</span>
+			<span id="stat-best" class="stat__value">—</span>
+		</div>
+		<div class="stat">
+			<span class="stat__label" data-i18n="ranking.statHints">Indices par partie</span>
+			<span id="stat-hints" class="stat__value">—</span>
+		</div>
+	</div>
+
+	<div class="ranking__grid">
+		<!-- Meilleurs temps -->
+		<section class="panel ranking__board">
+			<header class="panel__header">
+				<h3 class="panel__title" data-i18n="ranking.bestTitle">Meilleurs temps</h3>
+			</header>
+			<ol id="ranking-board" class="board"></ol>
+			<p id="ranking-board-empty" class="ranking__empty"></p>
+		</section>
+
+		<!-- Historique -->
+		<section class="panel ranking__history">
+			<header class="panel__header">
+				<h3 class="panel__title" data-i18n="ranking.historyTitle">Historique des parties</h3>
+			</header>
+			<div class="history-wrap">
+				<table class="history">
+					<thead>
+						<tr>
+							<th data-i18n="ranking.colDate">Date</th>
+							<th data-i18n="ranking.colTeam">Équipe</th>
+							<th class="history__col-room" data-i18n="ranking.colRoom">Salle</th>
+							<th data-i18n="ranking.colResult">Résultat</th>
+							<th class="num" data-i18n="ranking.colTime">Temps</th>
+							<th class="num" data-i18n="ranking.colHints">Indices</th>
+							<th class="actions"><span class="sr-only" data-i18n="ranking.colActions">Actions</span></th>
+						</tr>
+					</thead>
+					<tbody id="ranking-history"></tbody>
+				</table>
+			</div>
+			<p id="ranking-history-empty" class="ranking__empty" data-i18n="ranking.historyEmpty">
+				Aucune partie sauvegardée pour l'instant. En fin de partie, cliquez sur « Victoire » ou « Défaite », puis sur « Sauvegarder le temps ».
+			</p>
+		</section>
+	</div>
+</div>
+
+<!-- Journal d'une partie sauvegardée -->
+<section id="modal-game-log" class="modal hidden" role="dialog" aria-modal="true">
+	<div class="modal__content game-log-modal">
+		<header class="game-log-modal__header">
+			<div>
+				<p id="game-log-modal-eyebrow" class="eyebrow"></p>
+				<h3 id="game-log-modal-title" class="game-log-modal__title"></h3>
+				<p id="game-log-modal-meta" class="game-log-modal__meta"></p>
+			</div>
+			<button type="button" id="game-log-modal-close" class="icon-btn" data-i18n-title="common.close" title="Fermer">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M6 6l12 12M18 6 6 18"></path>
+				</svg>
+			</button>
+		</header>
+		<ol id="game-log-modal-list" class="log-list log-list--modal"></ol>
+		<footer class="game-log-modal__footer">
+			<button type="button" id="game-log-modal-export" class="btn btn--ghost btn--sm">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
+				</svg>
+				<span data-i18n="session.exportLog">Exporter le journal</span>
+			</button>
+		</footer>
+	</div>
+</section>

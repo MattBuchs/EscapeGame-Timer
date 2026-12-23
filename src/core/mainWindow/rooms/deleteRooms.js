@@ -1,6 +1,7 @@
 import { dataloaded, writeFile } from "../../utils.js";
 import { notification } from "../UI/notification.js";
 import roomsObj from "./rooms.js";
+import { tr as _t } from "../../translate.js";
 
 const btnDeleteRoom = document.querySelector("#params-delete_room");
 const roomsSelect = document.querySelector("#rooms-select");
@@ -28,10 +29,10 @@ const deleteRoomsObj = {
 			roomsSelect.options[roomsSelect.selectedIndex].value;
 
 		if (optionSelected === "")
-			return notification("Veuillez choisir une salle.", "error");
+			return notification(_t("msg.pickRoom", "Veuillez choisir une salle."), "error");
 
 		this.deleteRoomFromJson(optionSelected);
-		notification(`Le timer "${optionSelected}" à été supprimé.`, "success");
+		notification(_t("msg.roomDeleted", "Le timer \"{name}\" a été supprimé.", { name: optionSelected }), "success");
 	},
 
 	deleteRoomFromJson(valueSelectedOption) {

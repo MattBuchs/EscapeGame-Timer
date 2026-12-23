@@ -1,25 +1,17 @@
 (function () {
-	const fs = window.require ? window.require("fs") : require("fs");
-	const path = window.require ? window.require("path") : require("path");
-	const electron = window.require
-		? window.require("electron")
-		: require("electron");
-	const { ipcRenderer } = electron;
-	const os = window.require ? window.require("os") : require("os");
-	const crypto = window.require
-		? window.require("crypto")
-		: require("crypto");
+	const fs = window.electron.fs;
+	const path = window.electron.path;
+	const { ipcRenderer } = window.electron;
+	const os = window.electron.os;
+	const crypto = window.electron.crypto;
 
 	let API_URL;
 	let LICENSE_SECRET;
 
 	try {
-		// Construire le chemin absolu vers config.js
-		const configPath = path.join(__dirname, "../../config.js");
-
-		const config = window.require
-			? window.require(configPath)
-			: require(configPath);
+		const config = window.electron.ipcRenderer.sendSync(
+			"get-app-config-sync",
+		);
 
 		API_URL = (config.API_URL || "").replace(/\/+$/, "");
 		LICENSE_SECRET =
@@ -139,10 +131,7 @@
 				plan: data.plan,
 				activatedAt: data.activatedAt,
 			});
-			return crypto
-				.createHmac("sha256", LICENSE_SECRET)
-				.update(payload)
-				.digest("hex");
+			return crypto.hmacSha256Hex(LICENSE_SECRET, payload);
 		}
 
 		/**
@@ -154,10 +143,8 @@
 			if (!license || !license.signature) return false;
 			try {
 				const expectedSignature = this.generateSignature(license);
-				return crypto.timingSafeEqual(
-					Buffer.from(expectedSignature),
-					Buffer.from(license.signature),
-				);
+				// Buffer n'existe pas dans la page : comparaison faite dans le preload
+				return crypto.safeEqual(expectedSignature, license.signature);
 			} catch (error) {
 				return false;
 			}
@@ -180,9 +167,7 @@
 
 			// Générer un hash unique
 			this.machineId = crypto
-				.createHash("sha256")
-				.update(JSON.stringify(machineInfo))
-				.digest("hex")
+				.sha256Hex(JSON.stringify(machineInfo))
 				.substring(0, 32);
 
 			return this.machineId;

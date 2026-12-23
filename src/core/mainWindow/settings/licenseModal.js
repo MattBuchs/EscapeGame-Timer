@@ -1,4 +1,5 @@
 import { notification } from "../UI/notification.js";
+import { tr as _t } from "../../translate.js";
 
 const licenseKeyInput = document.querySelector("#license-key-input");
 const licenseEmailInput = document.querySelector("#license-email-input");
@@ -124,8 +125,8 @@ const licenseModalObj = {
 		if (purchaseLink) {
 			purchaseLink.addEventListener("click", (e) => {
 				e.preventDefault();
-				const { shell } = require("electron");
-				shell.openExternal(
+				window.electron.ipcRenderer.send(
+					"open-external-url",
 					"https://matt-buchs.me/gamemaster-os#pricing",
 				);
 			});
@@ -146,7 +147,7 @@ const licenseModalObj = {
 			badgeText.textContent = `Version ${plan.toUpperCase()}`;
 			badge.classList.add("license-active");
 		} else {
-			badgeText.textContent = "Version Gratuite";
+			badgeText.textContent = _t("msg.freeVersion", "Version Gratuite");
 			badge.classList.remove("license-active");
 		}
 	},
@@ -164,7 +165,7 @@ const licenseModalObj = {
 				"license-badge--free",
 			);
 		} else {
-			licenseTypeText.textContent = "Version Gratuite";
+			licenseTypeText.textContent = _t("msg.freeVersion", "Version Gratuite");
 			licenseTypeText.parentElement.classList.add("license-badge--free");
 			licenseTypeText.parentElement.classList.remove(
 				"license-badge--pro",
@@ -180,12 +181,12 @@ const licenseModalObj = {
 		const email = licenseEmailInput.value.trim();
 
 		if (!email) {
-			this.showMessage("Veuillez entrer votre adresse email.", "error");
+			this.showMessage(_t("msg.licenseEmailRequired", "Veuillez entrer votre adresse email."), "error");
 			return;
 		}
 
 		if (!key) {
-			this.showMessage("Veuillez entrer une clé de licence.", "error");
+			this.showMessage(_t("msg.licenseKeyRequired", "Veuillez entrer une clé de licence."), "error");
 			return;
 		}
 
@@ -195,7 +196,7 @@ const licenseModalObj = {
 			activateLicenseBtn.textContent = "";
 
 			const span = document.createElement("span");
-			span.textContent = "Validation en cours...";
+			span.textContent = _t("msg.validating", "Validation en cours…");
 
 			const svg = document.createElementNS(
 				"http://www.w3.org/2000/svg",
@@ -227,13 +228,14 @@ const licenseModalObj = {
 
 			if (result.success) {
 				this.showMessage(
-					`✓ Licence ${result.data.plan} activée avec succès ! Toutes les fonctionnalités sont maintenant disponibles.`,
+					_t("msg.licenseActivated", "✓ Licence {plan} activée avec succès ! Toutes les fonctionnalités sont maintenant disponibles.", { plan: result.data.plan }),
 					"success",
 				);
 				this.updateLicenseDisplay();
+				this.updateLicenseBadge();
 
 				notification(
-					`🎉 Licence ${result.data.plan} activée pour ${result.data.email}`,
+					_t("msg.licenseActivatedToast", "🎉 Licence {plan} activée pour {email}", { plan: result.data.plan, email: result.data.email }),
 					"success",
 				);
 
@@ -247,7 +249,7 @@ const licenseModalObj = {
 		} catch (error) {
 			console.error("Error activating license:", error);
 			this.showMessage(
-				"✗ Erreur lors de l'activation. Vérifiez votre connexion internet.",
+				_t("msg.licenseError", "✗ Erreur lors de l'activation. Vérifiez votre connexion internet."),
 				"error",
 			);
 		} finally {
@@ -257,7 +259,7 @@ const licenseModalObj = {
 				activateLicenseBtn.textContent = "";
 
 				const span = document.createElement("span");
-				span.textContent = "Activer";
+				span.textContent = _t("msg.activateBtn", "Activer");
 
 				const svg = document.createElementNS(
 					"http://www.w3.org/2000/svg",

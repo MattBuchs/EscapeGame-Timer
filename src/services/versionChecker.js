@@ -3,8 +3,8 @@
  * Vérifie si une nouvelle version de l'application est disponible
  */
 
-const { ipcRenderer } = require("electron");
-const config = require("../../config.js");
+const { ipcRenderer } = window.electron;
+const config = window.electron.ipcRenderer.sendSync("get-app-config-sync");
 
 class VersionChecker {
 	constructor() {
@@ -34,8 +34,15 @@ class VersionChecker {
 	/**
 	 * Vérifie si une nouvelle version est disponible via l'API
 	 */
-	async checkForUpdates() {
+	async checkForUpdates({ force = false } = {}) {
 		try {
+			// Version installée : les mises à jour automatiques prennent le relais.
+			// Cet avertissement ne sert qu'en secours (mise à jour introuvable).
+			if (!force) {
+				const update = await ipcRenderer.invoke("update-get-state").catch(() => null);
+				if (update && update.status !== "disabled") return;
+			}
+			if (this.notified) return;
 			if (!config.API_URL || !/^https?:\/\//i.test(config.API_URL)) {
 				console.warn(
 					"API_URL invalide, vérification des mises à jour ignorée",
@@ -70,6 +77,7 @@ class VersionChecker {
 
 			// Comparer les versions
 			if (this.isNewerVersion(latestVersion, this.currentVersion)) {
+				this.notified = true;
 				this.showUpdateNotification(latestVersion, data.downloadUrl);
 			}
 		} catch (error) {
@@ -203,10 +211,9 @@ class VersionChecker {
 
 // Initialiser au chargement
 const versionChecker = new VersionChecker();
+window.gmVersionChecker = versionChecker;
 if (document.readyState === "loading") {
 	document.addEventListener("DOMContentLoaded", () => versionChecker.init());
 } else {
 	versionChecker.init();
 }
-
-module.exports = versionChecker;

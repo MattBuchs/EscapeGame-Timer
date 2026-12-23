@@ -2,6 +2,7 @@ import roomsObj from "../rooms/rooms.js";
 import { dataloaded, writeFile } from "../../utils.js";
 import { notification } from "../UI/notification.js";
 import phrasesAutocompleteObj from "./phrasesAutocomplete.js";
+import { tr as _t } from "../../translate.js";
 
 const selectEditPhrase = document.querySelector("#select-edit_phrase");
 const editPhraseForm = document.querySelector("#edit-phrase");
@@ -153,7 +154,7 @@ const editPhrasesObj = {
             button.type = "button";
             button.className = "category-icon-btn";
             button.textContent = icon;
-            button.title = "Ajouter cet icône";
+            button.title = _t("msg.addIcon", "Ajouter cette icône");
             button.addEventListener("click", () => {
                 if (editCategoryInput) {
                     const currentValue = editCategoryInput.value.trim();
@@ -188,7 +189,7 @@ const editPhrasesObj = {
         // Mettre à jour l'autocomplétion
         phrasesAutocompleteObj.loadPhrases(dataloaded[roomIndex]);
 
-        notification("Phrase mise à jour avec succès !", "success");
+        notification(_t("msg.phraseUpdated", "Phrase mise à jour."), "success");
 
         // Réinitialiser
         selectEditPhrase.selectedIndex = 0;

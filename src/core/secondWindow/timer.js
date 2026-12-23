@@ -1,162 +1,113 @@
-const { ipcRenderer } = require("electron");
-import { displayTimer } from "../utils.js";
+/**
+ * Fenêtre joueurs : simple afficheur de l'état diffusé par le TimerEngine
+ * (process principal). Aucun calcul de temps ici -> aucune dérive possible
+ * avec l'écran du Game Master, même après un rechargement de la fenêtre.
+ */
+const { ipcRenderer } = window.electron;
+import {
+	formatDuration,
+	getGameElapsedSeconds,
+	formatTimerState,
+	getRemainingRatio,
+	getUrgencyLevel,
+} from "../timeFormat.js";
 
 const container = document.querySelector(".timer2");
 const timer = document.querySelector("#timer2-room");
-const timer2 = document.querySelector("#timer-roomNegative");
+const timerInitial = document.querySelector("#timer-roomNegative");
+const progress = document.querySelector("#timer2-progress");
+const progressBar = document.querySelector("#timer2-progress-bar");
 
-const timerObj = {
-    hours: 0,
-    minutes: 59,
-    seconds: 60,
-    loop: null,
-    isPreferenceTimer: null,
-    isPositive: true,
-    isStarted: false,
-    counter: 0,
-    isStop: false,
+const URGENCY_CLASSES = ["is-warning", "is-critical", "is-overtime"];
 
-    loadTimer(isPreferenceTimer) {
-        timer.textContent = `
-            1${isPreferenceTimer ? "h :" : " :"} 0${
-            isPreferenceTimer ? "m" : "0"
-        } : 0${isPreferenceTimer ? "s" : "0"}`;
-    },
+let lastState = null;
 
-    startTimer() {
-        container.classList.remove("photo");
+// Le chrono doit toujours tenir sur la largeur de l'écran, quel que soit le
+// format ("05 : 00", "1 : 00 : 00", "1h : 00m : 00s"...). Les chiffres étant à
+// chasse fixe, la largeur ne change qu'avec le nombre de caractères : on ne
+// recalcule la taille qu'à ce moment-là (et au redimensionnement).
+let fittedLength = -1;
+function fitTimer(force = false) {
+	const length = timer.textContent.length;
+	if (!force && length === fittedLength) return;
+	fittedLength = length;
 
-        if (this.isStop) {
-            timer.textContent = `${!this.isPositive ? "+" : ""}${
-                this.hours === 0
-                    ? ""
-                    : `${this.hours}${this.isPreferenceTimer ? "h" : ""} : `
-            }${this.minutes < 10 && this.minutes > 0 ? "0" : ""}${
-                this.minutes
-            }${this.isPreferenceTimer ? "m" : ""} : ${
-                this.seconds < 10 ? "0" : ""
-            }${this.seconds}${this.isPreferenceTimer ? "s" : ""}`;
+	timer.style.fontSize = "";
+	const available = timer.parentElement.clientWidth;
+	const needed = timer.scrollWidth;
+	if (available > 0 && needed > available) {
+		const base = parseFloat(getComputedStyle(timer).fontSize);
+		timer.style.fontSize = `${Math.floor((base * available * 0.97) / needed)}px`;
+	}
+}
+window.addEventListener("resize", () => fitTimer(true));
 
-            this.isStop = false;
-        }
+function render(state) {
+	if (!state) return;
+	const previous = lastState;
+	lastState = state;
 
-        if (!this.isStarted) {
-            this.minutes--;
-            this.isStarted = true;
-        }
+	// Pause = mode "photo" : on affiche le temps de jeu (complément du chrono GM)
+	const isPhoto = state.status === "paused";
+	container.classList.toggle("photo", isPhoto);
 
-        this.loop = setInterval(() => {
-            if (this.hours === 0 && this.minutes === 0 && this.seconds === 0) {
-                this.isPositive = false;
-                timer2.classList.remove("hidden");
-            }
+	timer.textContent = isPhoto
+		? formatDuration(
+				getGameElapsedSeconds(state),
+				state.isPreferenceTimer,
+			)
+		: formatTimerState(state);
+	fitTimer();
 
-            if (this.isPositive) {
-                this.seconds--;
+	// Temps initial affiché au-dessus du dépassement
+	if (state.isOvertime && !isPhoto) {
+		timerInitial.textContent = formatDuration(
+			Math.round(state.initialDurationMs / 1000),
+			state.isPreferenceTimer,
+		);
+		timerInitial.classList.remove("hidden");
+	} else {
+		timerInitial.classList.add("hidden");
+	}
 
-                if (this.seconds === -1) {
-                    this.minutes--;
-                    this.seconds = 59;
-                }
+	// Niveau d'urgence (couleurs / pulsation)
+	const level = getUrgencyLevel(state);
+	URGENCY_CLASSES.forEach((cls) => container.classList.remove(cls));
+	if (level !== "normal") container.classList.add(`is-${level}`);
 
-                if (this.minutes === -1) {
-                    this.hours--;
-                    this.minutes = 59;
-                }
-            } else {
-                this.seconds++;
+	// Barre de progression
+	if (progress && progressBar) {
+		const ratio = getRemainingRatio(state);
+		progressBar.style.transform = `scaleX(${ratio})`;
+		progress.classList.toggle(
+			"hidden",
+			state.status === "idle" || state.isOvertime || isPhoto,
+		);
+	}
 
-                if (this.seconds === 60) {
-                    this.minutes++;
-                    this.seconds = 0;
-                }
+	// Petit flash quand le Game Master ajoute / retire du temps
+	if (
+		previous &&
+		previous.durationMs !== state.durationMs &&
+		previous.status !== "idle"
+	) {
+		const cls =
+			state.durationMs > previous.durationMs
+				? "time-added"
+				: "time-removed";
+		timer.classList.remove("time-added", "time-removed");
+		// Forcer le reflow pour rejouer l'animation
+		void timer.offsetWidth;
+		timer.classList.add(cls);
+	}
+}
 
-                if (this.minutes === 60) {
-                    this.hours++;
-                    this.minutes = 0;
-                }
-            }
+ipcRenderer.on("timer-state", (_, state) => render(state));
 
-            this.counter++;
+// État initial (utile si la fenêtre est rechargée en pleine partie)
+ipcRenderer
+	.invoke("timer-get-state")
+	.then(render)
+	.catch((err) => console.error("Impossible de lire l'état du timer:", err));
 
-            timer.textContent = `${!this.isPositive ? "+" : ""}${
-                this.hours === 0
-                    ? ""
-                    : `${this.hours}${this.isPreferenceTimer ? "h" : ""} : `
-            }${this.minutes < 10 && this.minutes > 0 ? "0" : ""}${
-                this.minutes
-            }${this.isPreferenceTimer ? "m" : ""} : ${
-                this.seconds < 10 ? "0" : ""
-            }${this.seconds}${this.isPreferenceTimer ? "s" : ""}`;
-        }, 1000);
-    },
-
-    stopTimer() {
-        clearInterval(this.loop);
-        this.isStop = true;
-        container.classList.add("photo");
-
-        const secondes = this.counter;
-        const temps = new Date();
-        temps.setTime(secondes * 1000);
-
-        timer.textContent = `${
-            temps.getHours() - 1 === 0
-                ? ""
-                : `${temps.getHours() - 1}${
-                      this.isPreferenceTimer ? "h" : ""
-                  } : `
-        }${
-            temps.getMinutes() < 10 && temps.getMinutes() >= 0 ? "0" : ""
-        }${temps.getMinutes()}${this.isPreferenceTimer ? "m" : ""} : ${
-            temps.getSeconds() < 10 ? "0" : ""
-        }${temps.getSeconds()}${this.isPreferenceTimer ? "s" : ""}`;
-    },
-
-    resetTimer(resetHours, resetMinutes, isPreferenceTimer) {
-        clearInterval(this.loop);
-
-        this.isStarted = false;
-        this.isPositive = true;
-        this.isStop = false;
-        this.hours = resetHours;
-        this.minutes = resetMinutes;
-        this.seconds = 60;
-        this.counter = 0;
-
-        timer2.classList.add("hidden");
-        container.classList.remove("photo");
-        displayTimer(
-            timer,
-            this.hours,
-            this.minutes,
-            isPreferenceTimer,
-            timer2
-        );
-    },
-};
-
-ipcRenderer.on("play-timer", () => {
-    timerObj.startTimer();
-});
-
-ipcRenderer.on("stop-timer", () => {
-    timerObj.stopTimer();
-});
-
-ipcRenderer.on(
-    "reset-timer",
-    (_, resetHours, resetMinutes, isPreferenceTimer) => {
-        timerObj.resetTimer(resetHours, resetMinutes, isPreferenceTimer);
-    }
-);
-
-ipcRenderer.on("update-preference", (event, isPreferenceTimer) => {
-    timerObj.isPreferenceTimer = isPreferenceTimer;
-});
-
-ipcRenderer.on("load-timer", (event, isPreferenceTimer) => {
-    timerObj.loadTimer(isPreferenceTimer);
-});
-
-export default timerObj;
+export default { render };

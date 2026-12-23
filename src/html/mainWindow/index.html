@@ -5,7 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta
 			http-equiv="Content-Security-Policy"
-			content="default-src 'self'; script-src 'self'; img-src 'self' data: file:; connect-src 'self' https://matt-buchs.me https://* http://*"
+			content="default-src 'self'; script-src 'self'; img-src 'self' data: file:; connect-src 'self' https://matt-buchs.me https://www.matt-buchs.me https://clients3.google.com https://www.cloudflare.com https://www.google.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'"
 		/>
 		<link rel="stylesheet" href="../../css/compilation/output.css" />
 		<title>GameMaster OS</title>
@@ -61,9 +61,13 @@
 				>
 					<div class="home">
 						<div class="home__header">
-							<h2 class="home__title" data-i18n="home.title">
-								Accueil
-							</h2>
+							<div class="page-heading">
+								<span class="eyebrow" data-i18n="home.eyebrow">GameMaster OS</span>
+								<h2 class="home__title" data-i18n="home.roomsTitle">Vos salles</h2>
+								<p class="page-heading__subtitle" data-i18n="home.subtitle">
+									Choisissez une salle pour lancer une partie.
+								</p>
+							</div>
 							<div class="home__header-actions">
 								<button
 									class="home__info-btn"
@@ -128,6 +132,12 @@
 				<section
 					id="contact-section"
 					data-onglet="5"
+					class="content"
+				></section>
+
+				<section
+					id="ranking-section"
+					data-onglet="6"
 					class="content"
 				></section>
 			</main>

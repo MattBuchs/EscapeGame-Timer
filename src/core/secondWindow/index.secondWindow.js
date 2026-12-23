@@ -1,5 +1,6 @@
 import "./timer.js";
 import "./messages.js";
+import "./session.js";
 import "./themeHandler.js";
 import "./logoHandler.js";
 

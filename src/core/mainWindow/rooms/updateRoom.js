@@ -3,7 +3,8 @@ import { loadPhrases } from "../phrases/deletePhrases.js";
 import editPhrasesObj from "../phrases/editPhrases.js";
 import { notification } from "../UI/notification.js";
 import roomsObj from "./rooms.js";
-const { ipcRenderer } = require("electron");
+import { tr as _t } from "../../translate.js";
+const { ipcRenderer } = window.electron;
 
 const btnUpdateRoom = document.querySelector("#update-timer");
 const formUpdateTimer = document.querySelector("#update-timer_value");
@@ -22,12 +23,19 @@ const updateRoomObj = {
 	soundDirectories: null,
 
 	async init() {
-		// Initialize sound directories with proper paths
+		// Initialize sound directories with proper paths (bundled + user-imported)
 		this.soundDirectories = [
 			{
 				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"end_timer",
+				),
+				listId: "#update-alarm_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"end_timer",
 				),
 				listId: "#update-alarm_sound-list",
@@ -42,8 +50,22 @@ const updateRoomObj = {
 			},
 			{
 				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
+					"ambient",
+				),
+				listId: "#update-ambient_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"notification",
+				),
+				listId: "#update-notification_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"notification",
 				),
 				listId: "#update-notification_sound-list",
@@ -62,9 +84,9 @@ const updateRoomObj = {
 				updateAmbientSoundList.disabled = true;
 				updateAmbientSoundList.parentElement.style.opacity = "0.5";
 				updateAmbientSoundList.parentElement.title =
-					"🔒 Version PRO/BUSINESS requise";
+					_t("msg.proRequired", "🔒 Version PRO/BUSINESS requise");
 				updateAmbientSoundList.title =
-					"🔒 Disponible en version PRO/BUSINESS";
+					_t("msg.proAvailable", "🔒 Disponible en version PRO/BUSINESS");
 			}
 
 			this.addValuesInInputs();
@@ -81,11 +103,8 @@ const updateRoomObj = {
 		const roomValue = dataloaded[indexRoom];
 
 		nameInput.value = roomValue.name;
-		timerInput.value = `${
-			roomValue.hours > 10 ? roomValue.hours : "0" + roomValue.hours
-		}:${
-			roomValue.minutes > 10 ? roomValue.minutes : "0" + roomValue.minutes
-		}`;
+		const pad = (n) => String(Number(n) || 0).padStart(2, "0");
+		timerInput.value = `${pad(roomValue.hours)}:${pad(roomValue.minutes)}`;
 
 		updateAlarmSoundList.value = roomValue.end_timer_sound;
 		updateAmbientSoundList.value = roomValue.ambient_sound;
@@ -112,7 +131,7 @@ const updateRoomObj = {
 		}
 
 		if (hours === "00" && minutes === "00") {
-			notification("Le timer ne peut pas avoir une durée de 0.", "error");
+			notification(_t("msg.roomZeroDuration", "Le timer ne peut pas avoir une durée de 0."), "error");
 			return;
 		}
 
@@ -151,7 +170,7 @@ const updateRoomObj = {
 		// Rafraîchir la vue des rooms pour afficher immédiatement les nouvelles valeurs
 		roomsObj.loadRooms();
 
-		notification(`Le timer "${name}" à été modifié.`, "success");
+		notification(_t("msg.roomUpdated", "Le timer \"{name}\" a été modifié.", { name }), "success");
 		this.reloadTimer();
 	},
 

@@ -5,13 +5,15 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta
 			http-equiv="Content-Security-Policy"
-			content="default-src 'self'; script-src 'self'; img-src 'self' data: file:"
+			content="default-src 'self'; script-src 'self'; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'"
 		/>
 		<link rel="stylesheet" href="../css/compilation/output.css" />
 		<title>GameMaster OS</title>
 	</head>
-	<body data-theme="neon">
+	<body data-theme="neon" class="player-body">
 		<div class="timer2">
+			<div class="timer2__ambient" aria-hidden="true"></div>
+
 			<section class="timer2__logo">
 				<img
 					src="../../public/img/logo_gamemaster-og_white.png"
@@ -24,13 +26,49 @@
 					class="logo-black"
 				/>
 			</section>
+
 			<section class="timer2__middle">
-				<p id="timer-roomNegative" class="hidden">1h : 0m : 0s</p>
-				<p id="timer2-room" class="timer2__middle--timer">
-					1h : 0m : 0s
+				<p class="timer2__label" data-i18n="player.elapsedLabel">
+					Temps de jeu
 				</p>
+				<p id="timer-roomNegative" class="timer2__middle--initial hidden"></p>
+				<p id="timer2-room" class="timer2__middle--timer">--:--</p>
+				<div
+					id="timer2-progress"
+					class="timer2__progress hidden"
+					aria-hidden="true"
+				>
+					<div id="timer2-progress-bar" class="timer2__progress-bar"></div>
+				</div>
 			</section>
-			<section class="timer2__message">
+
+			<!-- Compteur d'indices -->
+			<p id="player-hints" class="timer2__hints hidden" aria-live="polite">
+				<span class="timer2__hints-label" data-i18n="player.hints">Indices</span>
+				<span id="player-hints-value" class="timer2__hints-value">0</span>
+			</p>
+
+			<!-- Écran de fin de partie -->
+			<section id="player-end" class="timer2__end hidden" data-outcome="victory" aria-live="assertive">
+				<p id="player-end-eyebrow" class="timer2__end-eyebrow"></p>
+				<h1 id="player-end-title" class="timer2__end-title"></h1>
+				<p id="player-end-team" class="timer2__end-team"></p>
+				<div class="timer2__end-stats">
+					<p class="timer2__end-stat">
+						<span id="player-end-time-label" class="timer2__end-label"></span>
+						<span id="player-end-time" class="timer2__end-value"></span>
+					</p>
+					<p id="player-end-hints-wrap" class="timer2__end-stat">
+						<span class="timer2__end-label" data-i18n="player.hints">Indices</span>
+						<span id="player-end-hints" class="timer2__end-value"></span>
+					</p>
+				</div>
+			</section>
+
+			<section class="timer2__message is-empty" aria-live="polite">
+				<span class="timer2__message-label" data-i18n="player.messageLabel"
+					>Message</span
+				>
 				<p id="message-received" class="message-received"></p>
 			</section>
 		</div>

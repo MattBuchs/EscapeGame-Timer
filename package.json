@@ -1,10 +1,11 @@
 {
 	"name": "gamemaster-os",
-	"version": "1.1.0",
+	"version": "2.0.0",
 	"description": "Un Timer conçue pour les escape game, ils peuvent gérer le temps de jeu la musique... Il y a 2 fenêtres une pour le maitre du jeu et une pour les joueurs.",
 	"main": "main.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1",
+		"postinstall": "node node_modules/electron/install.js",
+		"test": "node --test \"test/unit/*.test.*\"",
 		"start": "electron .",
 		"compile-sass": "sass src/css/index.scss src/css/compilation/output.css",
 		"watch-sass": "sass --watch src/css/index.scss:src/css/compilation/output.css",
@@ -15,15 +16,17 @@
 		"build": "electron-builder --win",
 		"build:dir": "electron-builder --dir",
 		"postbuild": "npm run dev-mode",
-		"release": "npm run prebuild && electron-builder --win --publish never && npm run dev-mode"
+		"release": "npm run prebuild && electron-builder --win --publish never && npm run dev-mode",
+		"release:github": "npm run prebuild && electron-builder --win --publish always && npm run dev-mode",
+		"generate-icon": "electron scripts/generate-icon.js"
 	},
 	"build": {
 		"appId": "com.mattbuchs.gamemasteros",
 		"productName": "GameMaster OS",
 		"copyright": "Copyright © 2026 Matt Buchs",
-		"icon": "./public/img/logo-256.png",
+		"icon": "./public/img/app-icon.png",
 		"win": {
-			"icon": "./public/img/logo-256.png",
+			"icon": "./public/img/app-icon.ico",
 			"target": [
 				{
 					"target": "nsis",
@@ -46,7 +49,9 @@
 				"en_US",
 				"fr_FR"
 			],
-			"include": "build/installer.nsh"
+			"include": "build/installer.nsh",
+			"installerIcon": "./public/img/app-icon.ico",
+			"uninstallerIcon": "./public/img/app-icon.ico"
 		},
 		"files": [
 			"**/*",
@@ -60,7 +65,18 @@
 			"!.git/**/*",
 			"!.gitignore",
 			"!templates/**/*",
-			"!scripts/**/*"
+			"!scripts/**/*",
+			"!.env",
+			"!.env.*",
+			"!src/data/license.json",
+			"!obfuscate.js",
+			"!src/**/*.original.js",
+			"!src/**/*.dev.js",
+			"!src/**/*.obfuscated.js",
+			"!**/*.css.map",
+			"!test/**/*",
+			"!docs/**/*",
+			"!api/**/*"
 		],
 		"directories": {
 			"output": "dist"
@@ -71,23 +87,33 @@
 			"**/*.node",
 			"public/**/*",
 			"src/data/**/*"
+		],
+		"afterPack": "./scripts/after-pack.js",
+		"publish": [
+			{
+				"provider": "github",
+				"owner": "MattBuchs",
+				"repo": "EscapeGame-Timer",
+				"releaseType": "draft"
+			}
 		]
 	},
 	"keywords": [],
 	"author": "Matt Buchs",
 	"license": "ISC",
 	"devDependencies": {
-		"electron": "^25.5.0",
+		"electron": "^45.8.2",
 		"electron-builder": "^26.0.12",
 		"electron-reload": "^2.0.0-alpha.1",
 		"javascript-obfuscator": "^5.1.0",
+		"rcedit": "^4.0.1",
 		"sass": "^1.69.7"
 	},
 	"dependencies": {
 		"dotenv": "^17.2.3",
 		"electron-is-dev": "^3.0.1",
 		"electron-store": "^8.1.0",
-		"electron-updater": "^6.6.2"
+		"electron-updater": "^6.8.11"
 	},
 	"optionalDependencies": {
 		"fsevents": "^2.3.3"

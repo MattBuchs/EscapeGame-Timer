@@ -1,74 +1,145 @@
-const { app, screen } = require("electron");
-// const isDev = require("electron-is-dev");
+const { app, screen, dialog, powerSaveBlocker } = require("electron");
 
 // Charger les variables d'environnement depuis .env
 require("dotenv").config();
 
 // Configuration de l'Application User Model ID pour Windows
+// En développement, un identifiant distinct : sinon Windows reprend l'icône du
+// raccourci de l'app installée (même identifiant) dans la barre des tâches.
 if (process.platform === "win32") {
-	app.setAppUserModelId("com.mattbuchs.gamemasteros");
+	app.setAppUserModelId(
+		app.isPackaged ? "com.mattbuchs.gamemasteros" : "com.mattbuchs.gamemasteros.dev",
+	);
 }
-
-// Rechargement automatique uniquement en développement
-// if (isDev) {
-//     require("electron-reload")(__dirname, { ignored: [/\.json$/] });
-// }
 
 const {
 	createWindows,
-	createWindowsIf1Screen,
+	watchDisplayChanges,
 } = require("./src/services/createWindows");
 const setupIPCFunctions = require("./src/services/ipcFunctions");
-// const AutoUpdater = require("./src/services/autoUpdater");
+const TimerEngine = require("./src/services/timerEngine");
+const GameSession = require("./src/services/gameSession");
+const { initAutoUpdater } = require("./src/services/autoUpdater");
+const {
+	ensureUserDataInitialized,
+	ensureUserFoldersExist,
+} = require("./src/services/paths");
+
+// Une seule instance : deux instances se disputeraient l'écran joueurs
+if (!app.requestSingleInstanceLock()) {
+	app.quit();
+	process.exit(0);
+}
 
 let windows = [];
-// let updater = null;
+let isQuitting = false;
+let powerSaveId = null;
+const timerEngine = new TimerEngine();
+// Créée une fois l'app prête (elle lit data/session.json pour la reprise)
+let gameSession = null;
+
+const getWindows = () => windows.filter((win) => win && !win.isDestroyed());
+const getMainWindow = () => getWindows()[0] || null;
+const getPlayerWindow = () => (windows[1] && !windows[1].isDestroyed() ? windows[1] : null);
+
+function confirmQuitIfTimerRunning(mainWindow) {
+	const { status } = timerEngine.snapshot();
+	if (status !== "running" && status !== "paused") return true;
+
+	const isFr = (app.getLocale() || "").toLowerCase().startsWith("fr");
+	const choice = dialog.showMessageBoxSync(mainWindow, {
+		type: "warning",
+		buttons: isFr ? ["Quitter", "Annuler"] : ["Quit", "Cancel"],
+		defaultId: 1,
+		cancelId: 1,
+		title: "GameMaster OS",
+		message: isFr
+			? "Une partie est en cours."
+			: "A game is currently running.",
+		detail: isFr
+			? "Le timer sera perdu si vous quittez l'application."
+			: "The timer will be lost if you quit the application.",
+	});
+	return choice === 0;
+}
 
 const createAppWindows = () => {
 	// Petit délai pour s'assurer que tous les écrans sont détectés
 	// Particulièrement utile au démarrage de l'OS ou après réveil
 	setTimeout(() => {
-		const displays = screen.getAllDisplays();
 		console.log(
 			"Création des fenêtres avec",
-			displays.length,
+			screen.getAllDisplays().length,
 			"écran(s) détecté(s)",
 		);
 
-		if (displays.length === 1) {
-			windows = createWindowsIf1Screen();
-		} else {
-			windows = createWindows();
-		}
+		windows = createWindows();
+		const [mainWindow, playerWindow] = windows;
 
-		setupIPCFunctions(windows);
-
-		windows[0].on("closed", () => {
-			windows.slice(1).forEach((win) => win.close());
+		mainWindow.on("close", (event) => {
+			if (isQuitting) return;
+			if (!confirmQuitIfTimerRunning(mainWindow)) {
+				event.preventDefault();
+				return;
+			}
+			// Fermeture voulue : la partie n'est pas à proposer en reprise
+			if (gameSession) gameSession.discard();
+			isQuitting = true;
 		});
 
-		// Auto-updater désactivé pour distribution locale
-		// Pour activer les mises à jour automatiques, décommentez les lignes ci-dessous
-		// et configurez l'URL du serveur dans package.json
-		/*
-        if (!require("electron-is-dev")) {
-            updater = new AutoUpdater(windows[0]);
-            setTimeout(() => {
-                updater.checkForUpdatesAndNotify();
-            }, 5000);
-        }
-        */
+		mainWindow.on("closed", () => {
+			isQuitting = true;
+			getWindows().forEach((win) => win.close());
+			windows = [];
+		});
+
+		// La fenêtre joueurs ne se ferme qu'avec l'application :
+		// un Alt+F4 malencontreux en pleine partie ne doit pas la faire disparaître.
+		if (playerWindow) {
+			playerWindow.on("close", (event) => {
+				if (!isQuitting) event.preventDefault();
+			});
+		}
 	}, 300); // Délai de 300ms pour la détection des écrans
 };
 
+app.on("second-instance", () => {
+	const mainWindow = getMainWindow();
+	if (mainWindow) {
+		if (mainWindow.isMinimized()) mainWindow.restore();
+		mainWindow.focus();
+	}
+});
+
+app.on("before-quit", () => {
+	isQuitting = true;
+});
+
 app.whenReady().then(() => {
+	ensureUserDataInitialized();
+	ensureUserFoldersExist();
+
+	// Les IPC sont enregistrés une seule fois, ils lisent la liste de fenêtres à jour
+	gameSession = new GameSession(timerEngine);
+	setupIPCFunctions({ getWindows, getMainWindow, getPlayerWindow, timerEngine, gameSession });
+	watchDisplayChanges(getPlayerWindow);
+
+	// Mises à jour automatiques (version installée uniquement)
+	initAutoUpdater({ getMainWindow, timerEngine, gameSession });
+
+	// L'écran joueurs ne doit jamais se mettre en veille pendant une session
+	powerSaveId = powerSaveBlocker.start("prevent-display-sleep");
+
 	createAppWindows();
 
 	app.on("activate", () => {
 		if (windows.length === 0) createAppWindows();
 	});
+});
 
-	app.on("window-all-closed", () => {
-		if (process.platform !== "darwin") app.quit();
-	});
+app.on("window-all-closed", () => {
+	if (powerSaveId !== null && powerSaveBlocker.isStarted(powerSaveId)) {
+		powerSaveBlocker.stop(powerSaveId);
+	}
+	if (process.platform !== "darwin") app.quit();
 });

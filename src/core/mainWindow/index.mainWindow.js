@@ -1,3 +1,4 @@
+import dataValidator from "../../services/dataValidator.js";
 import utils from "../utils.js";
 import manageNavbarObj from "./UI/manageNavbar.js";
 import manageTabsObj from "./UI/manageTabs.js";
@@ -26,9 +27,17 @@ import checkFoldersExist from "./sounds/checkFoldersExist.js";
 import manageSoundObj from "./sounds/manageSound.js";
 import updateSoundObj from "./sounds/updateSound.js";
 import timerObj from "./timer/timer.js";
+import sessionObj from "./session/session.js";
+import rankingObj from "./ranking/ranking.js";
+import scheduledHintsObj from "./rooms/scheduledHints.js";
 
 // Fix resource paths for production
 import "../resourcePathFixer.js";
+import "./UI/rangeFill.js";
+import { initZoom } from "./UI/zoom.js";
+import { initCockpitLayout } from "./UI/cockpitLayout.js";
+import { initUpdates } from "./UI/updates.js";
+import { initBackup } from "./settings/backup.js";
 import {
 	applyCustomTheme,
 	closeCustomThemeEditor,
@@ -91,7 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	// Initialiser le licenseManager
 	const licenseManager = window.licenseManager;
-	const dataValidator = require("../../services/dataValidator");
 
 	if (licenseManager) {
 		licenseManager.init().then(() => {
@@ -113,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 			// Rafraîchir l'UI des thèmes une fois la licence réellement chargée
 			refreshThemeSelectorUI();
+			window.__licenseReady = true;
 			window.dispatchEvent(new Event("license-initialized"));
 		});
 	}
@@ -137,6 +146,11 @@ function initDOMDependentModules() {
 	// Initialisation du Timer
 	timerObj.init();
 	messagesObj.init();
+	sessionObj.init();
+	rankingObj.init();
+	scheduledHintsObj.init();
+	// Éléments affichés dans l'écran de pilotage (après session : gère l'affichage des indices chez les joueurs)
+	initCockpitLayout();
 
 	// Exposer messagesObj globalement
 	window.messagesObj = messagesObj;
@@ -206,3 +220,12 @@ if (typeof window.initLogoAdapter === "function") {
 
 // Initialisation de l'info pour la fenêtre secondaire
 initSecondWindowInfo();
+
+// Zoom de l'interface (confort de lecture)
+initZoom();
+
+// Mises à jour automatiques (Paramètres → Mises à jour)
+initUpdates();
+
+// Sauvegarde / restauration des données
+initBackup();

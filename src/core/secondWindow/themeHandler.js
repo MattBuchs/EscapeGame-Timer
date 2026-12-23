@@ -3,7 +3,7 @@
  * Gère la réception et l'application du thème dans la fenêtre secondaire
  */
 
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
 
 const STORAGE_KEY = "escape-game-theme";
 const CUSTOM_THEME_KEY = "escape-game-custom-theme";

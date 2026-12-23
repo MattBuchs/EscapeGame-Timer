@@ -3,8 +3,9 @@
  * Gère le changement de thème de l'application
  */
 
-const { ipcRenderer } = require("electron");
+const { ipcRenderer } = window.electron;
 import { notification } from "../UI/notification.js";
+import { tr as _t } from "../../translate.js";
 
 const THEMES = {
 	modern: { name: "Moderne", icon: "🚀" },
@@ -18,6 +19,9 @@ const THEMES = {
 };
 
 const STORAGE_KEY = "escape-game-theme";
+
+/** Nom du thème dans la langue de l'interface. */
+const themeLabel = (key) => _t(`themes.${key}`, THEMES[key] ? THEMES[key].name : key);
 
 function normalizeTheme(themeName) {
 	return THEMES[themeName] ? themeName : "modern";
@@ -154,12 +158,13 @@ function createThemeSelectorUI() {
 
 		const button = document.createElement("button");
 		button.setAttribute("data-theme", themeKey);
-		button.className = `theme-option ${
-			currentTheme === themeKey ? "active" : ""
-		}${isLocked ? "locked" : ""}`;
+		button.className = ["theme-option", currentTheme === themeKey && "active", isLocked && "locked"]
+			.filter(Boolean)
+			.join(" ");
+		button.type = "button";
 		button.title = isLocked
-			? `🔒 Version PRO/BUSINESS requise`
-			: `Appliquer le thème ${THEMES[themeKey].name}`;
+			? _t("msg.proRequired", "🔒 Version PRO/BUSINESS requise")
+			: _t("msg.applyTheme", "Appliquer le thème {name}", { name: themeLabel(themeKey) });
 
 		const iconSpan = document.createElement("span");
 		iconSpan.className = "theme-icon";
@@ -167,15 +172,29 @@ function createThemeSelectorUI() {
 
 		const nameSpan = document.createElement("span");
 		nameSpan.className = "theme-name";
-		nameSpan.textContent = THEMES[themeKey].name;
+		nameSpan.textContent = themeLabel(themeKey);
 
-		button.appendChild(iconSpan);
-		button.appendChild(nameSpan);
+		// Mini aperçu dans les couleurs du thème (les variables du thème
+		// s'appliquent au bouton grâce à son attribut data-theme)
+		const preview = document.createElement("span");
+		preview.className = "theme-preview";
+		preview.setAttribute("aria-hidden", "true");
+		for (const part of ["side", "title", "line", "accent"]) {
+			const el = document.createElement("span");
+			el.className = `theme-preview__${part}`;
+			preview.appendChild(el);
+		}
+
+		const label = document.createElement("span");
+		label.className = "theme-label";
+		label.append(iconSpan, nameSpan);
+
+		button.append(preview, label);
 
 		if (isLocked) {
 			const proBadge = document.createElement("span");
-			proBadge.className = "pro-badge";
-			proBadge.textContent = "🔒";
+			proBadge.className = "theme-lock";
+			proBadge.textContent = "PRO";
 			button.appendChild(proBadge);
 		}
 
@@ -191,8 +210,8 @@ function createThemeSelectorUI() {
 			// Vérifier si le thème est verrouillé
 			if (button.classList.contains("locked")) {
 				notification(
-					"🔒 Ce thème est est indisponible. Passez à la version PRO/BUISNESS pour débloquer tous les thèmes !",
-					"error",
+					_t("msg.themePro", "Ce thème est réservé aux versions PRO et BUSINESS."),
+					"warning",
 				);
 				return;
 			}

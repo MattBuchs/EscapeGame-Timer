@@ -1,6 +1,7 @@
 import roomsObj from "../rooms/rooms.js";
 import { openModal, writeFile, dataloaded, closeModal } from "../../utils.js";
 import { notification } from "../UI/notification.js";
+import { tr as _t } from "../../translate.js";
 
 const containerRoom = document.querySelector("#container-room");
 const modalParamsSound = document.querySelector("#modal-params_sound");
@@ -89,7 +90,7 @@ const updateSoundObj = {
         roomsObj.rangeValue[index].notification_volume = notificationCalc;
         roomsObj.rangeValue[index].ambient_volume = ambientCalc;
 
-        notification("Le volume à été modifié.", "success");
+        notification(_t("msg.volumeSaved", "Le volume a été modifié."), "success");
     },
 
     percentageUpdate(range, index) {

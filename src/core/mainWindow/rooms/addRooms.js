@@ -1,9 +1,15 @@
-const { ipcRenderer } = require("electron");
-import { dataloaded, listSounds, writeFile } from "../../utils.js";
+const { ipcRenderer } = window.electron;
+import dataValidator from "../../../services/dataValidator.js";
+import {
+	dataloaded,
+	listSounds,
+	nextRoomId,
+	writeFile,
+} from "../../utils.js";
 import { notification } from "../UI/notification.js";
 import { loadRoomsInSettings } from "./deleteRooms.js";
 import roomsObj from "./rooms.js";
-const dataValidator = require("../../services/dataValidator");
+import { tr as _t } from "../../translate.js";
 
 const addRoomObj = {
 	isOptionCreatedInAddRoom: false,
@@ -39,12 +45,19 @@ const addRoomObj = {
 			console.error("Elements for addRooms not found");
 			return;
 		}
-		// Initialize sound directories with proper paths
+		// Initialize sound directories with proper paths (bundled + user-imported)
 		this.soundDirectories = [
 			{
 				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"end_timer",
+				),
+				listId: "#end-timer_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"end_timer",
 				),
 				listId: "#end-timer_sound-list",
@@ -59,8 +72,22 @@ const addRoomObj = {
 			},
 			{
 				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
+					"ambient",
+				),
+				listId: "#ambient_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
 					"get-public-path",
 					"sounds",
+					"notification",
+				),
+				listId: "#notification_sound-list",
+			},
+			{
+				path: await ipcRenderer.invoke(
+					"get-user-sounds-path",
 					"notification",
 				),
 				listId: "#notification_sound-list",
@@ -79,9 +106,9 @@ const addRoomObj = {
 					this.ambientSoundList.disabled = true;
 					this.ambientSoundList.parentElement.style.opacity = "0.5";
 					this.ambientSoundList.parentElement.title =
-						"🔒 Version PRO/BUISNESS requise";
+						_t("msg.proRequired", "🔒 Version PRO/BUSINESS requise");
 					this.ambientSoundList.title =
-						"🔒 Disponible en version PRO/BUSINESS";
+						_t("msg.proAvailable", "🔒 Disponible en version PRO/BUSINESS");
 					this.ambientSoundList.value = "";
 				}
 			}
@@ -94,7 +121,7 @@ const addRoomObj = {
 		// ✅ Vérifier si on peut ajouter une salle
 		if (!dataValidator.canAddRoom()) {
 			notification(
-				"🔒 Version FREE : Vous ne pouvez créer qu'une seule salle. Passez en version PRO pour créer des salles illimitées.",
+				_t("msg.freeRoomLimit", "🔒 Version FREE : vous ne pouvez créer qu'une seule salle. Passez en version PRO pour créer des salles illimitées."),
 				"error",
 			);
 			return;
@@ -105,8 +132,8 @@ const addRoomObj = {
 		if (!licenseManager.canCreateRoom(dataloaded.length)) {
 			return notification(
 				licenseManager.isPro()
-					? "Limite de rooms atteinte."
-					: `Version gratuite : vous ne pouvez créer qu'une seule room. Passez à la version PRO pour débloquer toutes les fonctionnalités !`,
+					? _t("msg.roomLimit", "Limite de salles atteinte.")
+					: _t("msg.freeRoomLimit", "🔒 Version FREE : vous ne pouvez créer qu'une seule salle. Passez en version PRO pour créer des salles illimitées."),
 				"error",
 			);
 		}
@@ -124,12 +151,12 @@ const addRoomObj = {
 
 		if (name.value === "")
 			return notification(
-				"Le timer doit obligatoirement avoir un titre.",
+				_t("msg.roomNameRequired", "Le timer doit obligatoirement avoir un titre."),
 				"error",
 			);
 		if (hours === "00" && minutes === "00") {
 			return notification(
-				"Le timer ne peut pas avoir une durée de 0.",
+				_t("msg.roomZeroDuration", "Le timer ne peut pas avoir une durée de 0."),
 				"error",
 			);
 		}
@@ -158,7 +185,7 @@ const addRoomObj = {
 
 	addRoomToData(newRoom) {
 		const newData = {
-			id: `btn-room_${dataloaded.length + 1}`,
+			id: nextRoomId(),
 			name: newRoom.name,
 			end_timer_sound: newRoom.endTimerSound,
 			notification_sound: newRoom.notificationSound,
@@ -179,7 +206,7 @@ const addRoomObj = {
 
 		dataloaded.push(newData);
 		roomsObj.loadRooms();
-		notification(`Le timer "${newRoom.name}" a été ajouté.`, "success");
+		notification(_t("msg.roomAdded", "Le timer \"{name}\" a été ajouté.", { name: newRoom.name }), "success");
 	},
 };
 

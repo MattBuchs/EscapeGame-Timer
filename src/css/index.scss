@@ -24,6 +24,12 @@
 @import "./mainWindow/main/sectionLicense.scss";
 @import "./mainWindow/main/contact.scss";
 @import "./secondWindow/content.scss";
+// Design system v2 (chargé en dernier : remplace les anciens styles)
+@import "./v2/tokens";
+@import "./v2/base";
+@import "./v2/screens";
+@import "./v2/forms";
+@import "./v2/session";
 
 // ===== GLOBAL STYLES =====
 * {
@@ -293,12 +299,13 @@ img {
 	}
 }
 
+// Durée prévue, rappelée (barrée) au-dessus du temps dépassé
 #timer-roomNegative {
-	position: absolute;
-	top: 0;
-	left: 0;
-	font-size: 2.3vw;
-	padding: 0.3vh 0.5vw;
+	position: static;
+	align-self: center;
+	padding: 0;
+	text-decoration: line-through;
+	opacity: 0.75;
 	color: $color-error;
 	font-family: $font-family-mono;
 	font-weight: $font-weight-bold;

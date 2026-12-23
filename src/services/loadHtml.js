@@ -97,7 +97,7 @@ loadHtml("container-room", "main/sectionRoom.html");
 loadHtml("container-add_room", "main/sectionAddRoom.html");
 loadHtml("global-settings", "main/sectionSettings.html");
 loadHtml("update-room", "main/sectionUpdateRoom.html");
-loadHtml("license-section", "main/sectionLicense.html");
 loadHtml("contact-section", "main/contact.html");
+loadHtml("ranking-section", "main/sectionRanking.html");
 loadHtml("modal-settings", "modals/modalSettings.html");
 loadHtml("modal-utils", "modals/modalUtils.html");

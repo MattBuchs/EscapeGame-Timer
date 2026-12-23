@@ -1,233 +1,359 @@
-const { ipcRenderer } = require("electron");
-import { displayTimer } from "../../utils.js";
-import roomsObj from "../rooms/rooms.js";
-import utilsSettingsObj from "../settings/utilsSettings.js";
+/**
+ * Timer côté Game Master.
+ * Le temps est géré par le TimerEngine du process principal : ce module
+ * envoie les commandes (start / pause / reset / ajustement) et affiche l'état
+ * diffusé, identique à celui de l'écran joueurs.
+ */
+const { ipcRenderer } = window.electron;
+import {
+	formatDuration,
+	getGameElapsedSeconds,
+	formatTimerState,
+	getRemainingRatio,
+	getUrgencyLevel,
+} from "../../timeFormat.js";
 
 const timer = document.querySelector("#timer-room");
-const timer2 = document.querySelector("#timer-roomNegative");
+const timerInitial = document.querySelector("#timer-roomNegative");
+const timerMiddle = document.querySelector("#timer-clock");
+const progressBar = document.querySelector("#timer-progress-bar");
+const timerStatus = document.querySelector("#timer-status");
 const playTimer = document.querySelector("#play");
 const stopTimer = document.querySelector("#stop");
 const btnResetTimer = document.querySelector("#reset");
 const stopAlert = document.querySelector("#stop-alert");
 const endTimerSound = document.querySelector("#end-timer_sound");
 const confirmResetModal = document.querySelector("#request-reset");
-const modal = document.querySelector("#request-reset div");
+const confirmResetContent = document.querySelector("#request-reset div");
+const confirmReset = document.querySelector("#confirm_reset");
+const cancelReset = document.querySelector("#cancel_reset");
 const ambientSound = document.querySelector("#ambient_sound");
 const btnAmbientSound = document.querySelector("#btn-ambient_sound");
 const btnStopAmbientSound = document.querySelector("#btn-stop--ambient_sound");
+const btnNotificationSound = document.querySelector("#btn-notification_sound");
 const notificationSound = document.querySelector("#notification_sound");
 const message = document.querySelector("#message");
+const counterMessage = document.querySelector("#counter-message");
+const adjustButtons = document.querySelectorAll("[data-adjust-minutes]");
+const btnMovePlayerScreen = document.querySelector("#btn-move-player-screen");
+const containerRoom = document.querySelector("#container-room");
+
+const URGENCY_CLASSES = ["is-warning", "is-critical", "is-overtime"];
+const t = (key, fallback) => {
+	const value = window.i18n ? window.i18n.t(key) : key;
+	return value === key ? fallback : value;
+};
 
 const timerObj = {
-    seconds: 60,
-    loop: null,
-    isStarted: false,
-    isActive: false,
-    isPositive: true,
+	state: null,
+	// Résultat de la partie (victoire / défaite), fourni par session.js
+	sessionResult: null,
 
-    init() {
-        playTimer.addEventListener("click", this.startTimer.bind(this));
-        stopTimer.addEventListener("click", this.stopTimer.bind(this));
-        btnResetTimer.addEventListener(
-            "click",
-            this.confirmResetTimer.bind(this)
-        );
-        stopAlert.addEventListener("click", this.resetAlert.bind(this));
-        endTimerSound.addEventListener("ended", this.resetAlert.bind(this));
-    },
+	/** Une partie est-elle en cours (lancée ou en pause) ? */
+	get isActive() {
+		return !!this.state && this.state.status !== "idle";
+	},
 
-    startTimer() {
-        this.isActive = true;
+	// Conservé pour compatibilité avec l'ancien code (manageTabs)
+	set isActive(_value) {},
 
-        stopTimer.classList.remove("hidden");
-        playTimer.classList.add("hidden");
+	init() {
+		playTimer.addEventListener("click", () => this.startTimer());
+		stopTimer.addEventListener("click", () => this.stopTimer());
+		btnResetTimer.addEventListener("click", () =>
+			this.confirmResetTimer(),
+		);
+		stopAlert.addEventListener("click", () => this.resetAlert());
+		endTimerSound.addEventListener("ended", () => this.resetAlert());
 
-        if (!this.isStarted) {
-            roomsObj.minutes--;
-            this.isStarted = true;
-        }
+		// Listeners de la modale de reset enregistrés une seule fois
+		// (avant : ajoutés à chaque clic -> reset exécuté plusieurs fois)
+		confirmReset.addEventListener("click", () => {
+			this.closeResetModal();
+			this.resetTimer();
+		});
+		cancelReset.addEventListener("click", () => this.closeResetModal());
+		confirmResetModal.addEventListener("click", () =>
+			this.closeResetModal(),
+		);
+		confirmResetContent.addEventListener("click", (e) =>
+			e.stopPropagation(),
+		);
 
-        this.loop = setInterval(() => {
-            if (
-                roomsObj.hours === 0 &&
-                roomsObj.minutes === 0 &&
-                this.seconds === 0
-            ) {
-                this.isPositive = false;
-                playTimer.classList.add("hidden");
-                timer2.classList.remove("hidden");
-                stopAlert.style.display = "flex";
+		adjustButtons.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				this.adjust(Number(btn.dataset.adjustMinutes));
+			});
+		});
 
-                if (endTimerSound.src !== `file://${__dirname}/index.html`) {
-                    stopAlert.classList.remove("hidden");
+		if (btnMovePlayerScreen) {
+			btnMovePlayerScreen.addEventListener("click", () =>
+				this.movePlayerScreen(),
+			);
+		}
 
-                    ambientSound.pause();
-                    ambientSound.currentTime = 0;
+		document.addEventListener("keydown", (e) => this.handleShortcuts(e));
 
-                    btnStopAmbientSound.classList.add("hidden");
-                    btnAmbientSound.classList.remove("hidden");
+		ipcRenderer.on("timer-state", (_, state) => this.render(state));
+		ipcRenderer.on("timer-expired", () => this.onExpired());
 
-                    endTimerSound.play();
-                }
-            }
+		ipcRenderer.invoke("timer-get-state").then((state) => {
+			if (!this.state) this.render(state);
+		});
 
-            if (this.isPositive) {
-                this.seconds--;
+		// Retraduire les libellés dynamiques lors d'un changement de langue
+		if (window.i18n && typeof window.i18n.addObserver === "function") {
+			window.i18n.addObserver(() => this.render(this.state));
+		}
+	},
 
-                if (this.seconds === -1) {
-                    roomsObj.minutes--;
-                    this.seconds = 59;
-                }
+	// --- Commandes ---
 
-                if (roomsObj.minutes === -1) {
-                    roomsObj.hours--;
-                    roomsObj.minutes = 59;
-                }
-            } else {
-                this.seconds++;
+	startTimer() {
+		ipcRenderer.send("timer-start");
+	},
 
-                if (this.seconds === 60) {
-                    roomsObj.minutes++;
-                    this.seconds = 0;
-                }
+	stopTimer() {
+		ipcRenderer.send("timer-pause");
+	},
 
-                if (roomsObj.minutes === 60) {
-                    roomsObj.hours++;
-                    roomsObj.minutes = 0;
-                }
-            }
+	toggleTimer() {
+		ipcRenderer.send("timer-toggle");
+	},
 
-            timer.textContent = `${!this.isPositive ? "+" : ""}${
-                roomsObj.hours === 0
-                    ? ""
-                    : `${roomsObj.hours}${
-                          utilsSettingsObj.isPreferenceTimer ? "h" : ""
-                      } : `
-            }${roomsObj.minutes < 10 && roomsObj.minutes > 0 ? "0" : ""}${
-                roomsObj.minutes
-            }${utilsSettingsObj.isPreferenceTimer ? "m" : ""} : ${
-                this.seconds < 10 ? "0" : ""
-            }${this.seconds}${utilsSettingsObj.isPreferenceTimer ? "s" : ""}`;
-        }, 1000);
+	adjust(minutes) {
+		if (!minutes || Number.isNaN(minutes)) return;
+		ipcRenderer.send("timer-adjust", minutes * 60 * 1000);
+	},
 
-        ipcRenderer.send("play-timer");
-    },
+	resetTimer() {
+		this.resetAlert();
+		ipcRenderer.send("timer-reset");
 
-    stopTimer() {
-        playTimer.textContent = "Reprendre";
-        playTimer.classList.remove("hidden");
-        stopTimer.classList.add("hidden");
+		message.value = "";
+		if (counterMessage) counterMessage.textContent = "0";
+		ipcRenderer.send("clear-message");
+		window.dispatchEvent(new CustomEvent("player-message-changed", { detail: "" }));
+	},
 
-        clearInterval(this.loop);
+	confirmResetTimer() {
+		// Rien à confirmer si la partie n'a pas commencé
+		if (!this.isActive) return this.resetTimer();
+		confirmResetModal.classList.remove("hidden");
+		confirmReset.focus();
+	},
 
-        ipcRenderer.send("stop-timer");
-    },
+	closeResetModal() {
+		confirmResetModal.classList.add("hidden");
+	},
 
-    resetTimer() {
-        playTimer.textContent = "Commencer";
-        playTimer.classList.remove("hidden");
-        stopTimer.classList.add("hidden");
-        timer2.classList.add("hidden");
-        stopAlert.style.display = "none";
-        stopAlert.children[0].classList.remove("hidden");
-        stopAlert.children[1].classList.add("hidden");
+	async movePlayerScreen() {
+		try {
+			const result = await ipcRenderer.invoke(
+				"player-window-next-display",
+			);
+			const { notification } = await import("../UI/notification.js");
+			if (!result || result.displayCount < 2) {
+				notification(
+					t(
+						"room.singleScreen",
+						"Un seul écran détecté : branchez un second écran ou un vidéoprojecteur.",
+					),
+					"error",
+				);
+			} else {
+				notification(
+					`${t("room.playerScreenMoved", "Écran joueurs déplacé")} : ${result.display}`,
+					"success",
+				);
+			}
+		} catch (error) {
+			console.error("Impossible de déplacer l'écran joueurs:", error);
+		}
+	},
 
-        clearInterval(this.loop);
+	// --- Affichage ---
 
-        roomsObj.hours = roomsObj.resetHours;
-        roomsObj.minutes = roomsObj.resetMinutes;
-        this.seconds = 60;
-        this.isPositive = true;
-        this.isStarted = false;
+	render(state) {
+		if (!state) return;
+		this.state = state;
 
-        displayTimer(
-            timer,
-            roomsObj.hours,
-            roomsObj.minutes,
-            utilsSettingsObj.isPreferenceTimer,
-            timer2
-        );
+		timer.textContent = formatTimerState(state);
 
-        endTimerSound.pause();
-        endTimerSound.currentTime = 0;
+		if (state.isOvertime) {
+			timerInitial.textContent = formatDuration(
+				Math.round(state.initialDurationMs / 1000),
+				state.isPreferenceTimer,
+			);
+			timerInitial.classList.remove("hidden");
+		} else {
+			timerInitial.classList.add("hidden");
+		}
 
-        stopAlert.classList.add("hidden");
-        stopAlert.disabled = false;
+		const level = getUrgencyLevel(state);
+		if (timerMiddle) {
+			URGENCY_CLASSES.forEach((cls) => timerMiddle.classList.remove(cls));
+			if (level !== "normal") timerMiddle.classList.add(`is-${level}`);
+			timerMiddle.dataset.status = state.status;
+		}
+		if (progressBar) {
+			progressBar.style.transform = `scaleX(${getRemainingRatio(state)})`;
+		}
 
-        message.value = "";
-        ipcRenderer.send("clear-message");
-    },
+		const isRunning = state.status === "running";
+		playTimer.classList.toggle("hidden", isRunning);
+		stopTimer.classList.toggle("hidden", !isRunning);
+		playTimer.textContent =
+			state.status === "paused"
+				? t("room.resume", "Reprendre")
+				: t("room.start", "Commencer");
 
-    confirmResetTimer() {
-        confirmResetModal.classList.remove("hidden");
+		if (timerStatus) {
+			const labels = {
+				idle: t("room.statusIdle", "Prêt"),
+				running: t("room.statusRunning", "En cours"),
+				paused: t("room.statusPaused", "En pause"),
+			};
+			const elapsed = formatDuration(
+				getGameElapsedSeconds(state),
+				state.isPreferenceTimer,
+			);
+			const result = state.status !== "idle" ? this.sessionResult : null;
+			if (result) {
+				timerStatus.dataset.status = result.outcome;
+				timerStatus.textContent = `${
+					result.outcome === "victory"
+						? t("session.victory", "Victoire")
+						: t("session.defeat", "Défaite")
+				} · ${formatDuration(result.gameSeconds, state.isPreferenceTimer)}`;
+			} else {
+				timerStatus.dataset.status = state.isOvertime
+					? "overtime"
+					: state.status;
+				timerStatus.textContent =
+					state.status === "idle"
+						? labels.idle
+						: `${state.isOvertime ? t("room.statusOvertime", "Temps écoulé") : labels[state.status]} · ${t("room.elapsed", "Écoulé")} ${elapsed}`;
+			}
+		}
+	},
 
-        const confirmReset = document.querySelector("#confirm_reset");
-        const cancelReset = document.querySelector("#cancel_reset");
+	onExpired() {
+		// Couper le son d'ambiance
+		ambientSound.pause();
+		ambientSound.currentTime = 0;
+		btnStopAmbientSound.classList.add("hidden");
+		btnAmbientSound.classList.remove("hidden");
 
-        confirmReset.addEventListener("click", () => {
-            this.isActive = false;
-            this.resetTimer();
+		// Ne rien afficher/jouer si aucun son de fin n'a été configuré pour cette salle
+		if (endTimerSound.getAttribute("src")) {
+			stopAlert.style.display = "flex";
+			stopAlert.classList.remove("hidden");
+			stopAlert.disabled = false;
+			stopAlert.children[0].classList.remove("hidden");
+			stopAlert.children[1].classList.add("hidden");
 
-            confirmResetModal.classList.add("hidden");
+			endTimerSound.currentTime = 0;
+			endTimerSound.play().catch(() => {});
+		}
+	},
 
-            ipcRenderer.send(
-                "reset-timer",
-                roomsObj.resetHours,
-                roomsObj.resetMinutes,
-                utilsSettingsObj.isPreferenceTimer
-            );
-        });
+	resetAlert() {
+		endTimerSound.pause();
+		endTimerSound.currentTime = 0;
 
-        cancelReset.addEventListener("click", () =>
-            confirmResetModal.classList.add("hidden")
-        );
+		stopAlert.style.display = "none";
+		stopAlert.classList.add("hidden");
+		stopAlert.disabled = false;
 
-        confirmResetModal.addEventListener("click", () =>
-            confirmResetModal.classList.add("hidden")
-        );
+		stopAlert.children[0].classList.remove("hidden");
+		stopAlert.children[1].classList.add("hidden");
+	},
 
-        modal.addEventListener("click", (e) => e.stopPropagation());
-    },
+	/**
+	 * Raccourcis clavier actifs dans l'écran de la salle, hors saisie de texte :
+	 *  Espace : lancer / mettre en pause
+	 *  + / -  : ajouter / retirer une minute
+	 *  N      : jouer la notification
+	 */
+	handleShortcuts(e) {
+		if (!containerRoom || !containerRoom.classList.contains("activeContent"))
+			return;
+		if (e.ctrlKey || e.altKey || e.metaKey) return;
 
-    resetAlert() {
-        endTimerSound.pause();
-        endTimerSound.currentTime = 0;
+		const target = e.target;
+		const isTyping =
+			target &&
+			(target.tagName === "INPUT" ||
+				target.tagName === "TEXTAREA" ||
+				target.tagName === "SELECT" ||
+				target.isContentEditable);
+		if (isTyping) return;
 
-        stopAlert.disabled = true;
+		// Un bouton qui a le focus serait aussi "cliqué" par Espace : on le
+		// libère pour que le raccourci ne s'exécute qu'une fois.
+		if (target && target.tagName === "BUTTON" && e.key === " ") {
+			target.blur();
+		}
 
-        stopAlert.children[0].classList.add("hidden");
-        stopAlert.children[1].classList.remove("hidden");
-    },
+		// Une modale ouverte a la priorité
+		if (document.querySelector(".modal:not(.hidden)")) return;
 
-    setupHomeButton() {
-        if (ambientSound.currentTime > 0) {
-            ambientSound.pause();
-            ambientSound.currentTime = 0;
+		switch (e.key) {
+			case " ":
+				e.preventDefault();
+				this.toggleTimer();
+				break;
+			case "+":
+			case "=":
+				e.preventDefault();
+				this.adjust(1);
+				break;
+			case "-":
+				e.preventDefault();
+				this.adjust(-1);
+				break;
+			case "n":
+			case "N":
+				if (btnNotificationSound && !btnNotificationSound.disabled) {
+					btnNotificationSound.click();
+				}
+				break;
+			default:
+				break;
+		}
+	},
 
-            btnStopAmbientSound.classList.add("hidden");
-            btnAmbientSound.classList.remove("hidden");
-        }
+	/**
+	 * Appelé quand le Game Master quitte la salle : coupe les sons,
+	 * remet le timer à zéro et efface le message des joueurs.
+	 */
+	setupHomeButton() {
+		if (ambientSound.currentTime > 0) {
+			ambientSound.pause();
+			ambientSound.currentTime = 0;
 
-        if (notificationSound.currentTime > 0) {
-            notificationSound.pause();
-            notificationSound.currentTime = 0;
-        }
+			btnStopAmbientSound.classList.add("hidden");
+			btnAmbientSound.classList.remove("hidden");
+		}
 
-        if (this.isActive) {
-            this.resetTimer();
-            ipcRenderer.send(
-                "reset-timer",
-                roomsObj.resetHours,
-                roomsObj.resetMinutes,
-                utilsSettingsObj.isPreferenceTimer
-            );
-        }
+		if (notificationSound.currentTime > 0) {
+			notificationSound.pause();
+			notificationSound.currentTime = 0;
+		}
 
-        if (message.value !== "") {
-            message.value = "";
-        }
-        ipcRenderer.send("clear-message");
-    },
+		if (this.isActive) {
+			this.resetAlert();
+			ipcRenderer.send("timer-reset");
+		}
+
+		if (message.value !== "") {
+			message.value = "";
+			if (counterMessage) counterMessage.textContent = "0";
+		}
+		ipcRenderer.send("clear-message");
+		window.dispatchEvent(new CustomEvent("player-message-changed", { detail: "" }));
+	},
 };
 
 export default timerObj;

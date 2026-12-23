@@ -164,3 +164,14 @@
         }
     }
 }
+
+.info-tip {
+	margin: $spacing-md 0;
+	padding: $spacing-sm $spacing-md;
+	border-left: 3px solid $color-primary;
+	border-radius: $radius-md;
+	background: $color-bg-accent-hover;
+	color: $color-text-primary;
+	font-size: $font-size-sm;
+	line-height: 1.5;
+}

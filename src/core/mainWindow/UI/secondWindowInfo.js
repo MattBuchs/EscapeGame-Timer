@@ -119,7 +119,8 @@ function showSecondWindowInfo() {
         <p>
             ${t("home.secondWindowModal.intro")}
         </p>
-        
+        <p class="info-tip">💡 ${t("home.secondWindowModal.tip")}</p>
+
         <div class="info-section">
             <h3>${t("home.secondWindowModal.wrongScreenTitle")}</h3>
             <ol>

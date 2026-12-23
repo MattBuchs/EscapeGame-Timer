@@ -1,0 +1,1248 @@
+// ============================================================
+// DESIGN SYSTEM v2 — formulaires (ajout / modification de salle,
+// paramètres, modales de phrase et de volume)
+// ============================================================
+
+// Formulaire de salle : deux colonnes pour nom + durée
+#app .addTimer__container {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 22px 24px;
+	padding: 28px;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+
+	> button,
+	> .addTimer__container--section:last-of-type ~ button {
+		grid-column: 1 / -1;
+		justify-self: start;
+		margin-top: 4px;
+	}
+}
+
+#app .addTimer__container--section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+
+	// Les sons occupent toute la largeur
+	&:nth-of-type(n + 3) {
+		grid-column: 1 / -1;
+	}
+
+	> div {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+
+	select {
+		flex: 1;
+	}
+
+	input {
+		width: 100%;
+	}
+}
+
+#app .addTimer label,
+#app .settingsRooms label,
+#app .modal label {
+	font-size: 0.86rem;
+	font-weight: 600;
+	color: var(--text-2);
+	letter-spacing: 0.01em;
+}
+
+// Boutons écouter / arrêter un son
+#app .listen-music,
+#app .stop-music {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border-radius: var(--r-sm);
+	border: 1px solid var(--line-strong);
+	background: transparent;
+	box-shadow: none;
+	transition:
+		background var(--t-fast),
+		border-color var(--t-fast);
+
+	&.hidden {
+		display: none;
+	}
+
+	img {
+		width: 18px;
+		height: 18px;
+		opacity: 0.8;
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--accent-soft);
+		border-color: var(--accent-line);
+		transform: none;
+		box-shadow: none;
+	}
+
+	&:disabled {
+		opacity: 0.4;
+	}
+}
+
+#app .stop-music {
+	background: var(--accent-soft);
+	border-color: var(--accent-line);
+}
+
+// Paramètres : sections et zones d'import
+#app .settingsRooms__section {
+	padding: 26px 28px;
+	margin: 0 0 18px;
+	width: 100%;
+	max-width: none;
+}
+
+#app .settingsRooms__section h3,
+#app .settingsRooms__section > h2 {
+	font-size: 1.05rem;
+	padding-bottom: 14px;
+	margin-bottom: 18px;
+	border-bottom: 1px solid var(--line);
+	color: var(--text);
+}
+
+#app .settingsRooms__section--drop {
+	border: 1.5px dashed var(--line-strong);
+	border-radius: var(--r-md);
+	background: transparent;
+	box-shadow: none;
+	transition:
+		border-color var(--t-fast),
+		background var(--t-fast);
+
+	&:hover {
+		border-color: var(--accent-line);
+		background: var(--accent-soft);
+		transform: none;
+	}
+
+	button {
+		height: 40px;
+		padding: 0 16px;
+		border-radius: var(--r-sm);
+		border: 1px solid var(--line-strong);
+		background: var(--surface-raised);
+		color: var(--text);
+		font-weight: 600;
+		font-size: 0.88rem;
+		box-shadow: none;
+		text-shadow: none;
+
+		&:hover {
+			border-color: var(--accent-line);
+			background: var(--accent-soft);
+			transform: none;
+			box-shadow: none;
+		}
+	}
+
+	img {
+		width: 28px;
+		opacity: 0.5;
+	}
+}
+
+// Options radio / checkbox des paramètres
+#app .settingsRooms__section--container > div,
+#app .settingsRooms label:has(input[type="radio"]),
+#app .settingsRooms label:has(input[type="checkbox"]) {
+	border-radius: var(--r-sm);
+}
+
+// Modales de formulaire
+#app .modal__content {
+	padding: 32px;
+
+	.modal__content--titlePhrase,
+	.modal__content--titleSound {
+		font-family: var(--font-display);
+		font-size: 1.45rem;
+		font-weight: 600;
+		line-height: 1.25;
+		margin: 0 48px 22px 0;
+	}
+
+	textarea {
+		width: 100%;
+		padding: 12px 14px;
+		resize: vertical;
+	}
+}
+
+#app .modal__content--validate {
+	width: 100%;
+	margin-top: 18px;
+}
+
+// Volumes : pourcentage aligné et sobre
+#app .volume {
+	p {
+		font-family: var(--font-display);
+		font-variant-numeric: tabular-nums;
+		color: var(--text-2);
+		min-width: 3.5em;
+		text-align: right;
+	}
+}
+
+// Confirmations (reset, quitter la salle)
+#app .modal__confirm,
+#app .modal__exit {
+	padding: 28px;
+	max-width: 440px;
+
+	p {
+		font-size: 1rem;
+		line-height: 1.5;
+		color: var(--text);
+		margin-bottom: 20px;
+	}
+
+	> div,
+	.modal__exit--btn {
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+	}
+}
+
+@media (max-width: 1100px) {
+	#app .addTimer__container {
+		grid-template-columns: 1fr;
+	}
+}
+
+// Badge PRO : discret, à la taille de son contenu
+#app .premium-badge,
+#app .pro-badge {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	width: auto;
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	border: 1px solid var(--accent-line);
+	color: var(--accent);
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	box-shadow: none;
+	animation: none;
+}
+
+#app .settingsRooms__section .premium-badge {
+	position: absolute;
+	top: 26px;
+	right: 28px;
+}
+
+#app .settingsRooms__section {
+	position: relative;
+}
+
+// ---------------------------------------------------------------
+// Curseurs (volumes) : piste remplie jusqu'à la valeur (--fill posé en JS)
+// ---------------------------------------------------------------
+#app input[type="range"] {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 22px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	cursor: pointer;
+
+	&::-webkit-slider-runnable-track {
+		height: 6px;
+		border-radius: 999px;
+		background: linear-gradient(
+			to right,
+			var(--accent) 0 var(--fill, 50%),
+			color-mix(in srgb, var(--text) 14%, transparent) var(--fill, 50%) 100%
+		);
+	}
+
+	&::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 18px;
+		height: 18px;
+		margin-top: -6px;
+		border-radius: 50%;
+		background: #fff;
+		border: 0;
+		box-shadow:
+			0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent),
+			0 2px 6px rgba(0, 0, 0, 0.35);
+		transition: box-shadow 0.15s ease;
+	}
+
+	&:hover::-webkit-slider-thumb,
+	&:focus-visible::-webkit-slider-thumb {
+		box-shadow:
+			0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent),
+			0 2px 6px rgba(0, 0, 0, 0.35);
+	}
+
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+#app .modal__content--sound {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+
+	> div {
+		margin: 0;
+		padding: 14px 16px;
+		border: 1px solid var(--line);
+		border-radius: var(--r-md);
+		background: color-mix(in srgb, var(--text) 3%, transparent);
+	}
+
+	label {
+		font-size: 0.92rem;
+		font-weight: 600;
+		margin-bottom: 6px;
+	}
+
+	.volume {
+		display: flex;
+		margin: 0;
+		align-items: center;
+		gap: 14px;
+
+		p {
+			margin: 0;
+			color: var(--text);
+			font-size: 1rem;
+		}
+	}
+}
+
+// ---------------------------------------------------------------
+// Modale « Ajouter une phrase » : compacte, bouton toujours visible
+// ---------------------------------------------------------------
+#app #modal-add_phrases__content {
+	width: min(560px, calc(100vw - 48px));
+	max-height: calc(100vh - 48px);
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+
+	.modal__content--titlePhrase {
+		flex: none;
+		width: auto;
+		margin: 0;
+		padding: 24px 72px 16px 28px;
+		font-size: 1.3rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.modal__content--close {
+		top: 18px;
+		right: 18px;
+	}
+
+	.modal__content--phrase {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		margin: 0;
+		padding: 18px 28px 8px;
+
+		> label {
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		textarea {
+			min-height: 110px;
+			margin-bottom: 4px;
+		}
+
+		> p {
+			font-family: var(--font-display);
+			font-size: 0.8rem;
+			margin-bottom: 4px;
+		}
+	}
+
+	.phrase-options {
+		margin-top: 8px;
+		padding: 16px;
+		gap: 14px;
+		background: color-mix(in srgb, var(--text) 3%, transparent);
+		border: 1px solid var(--line);
+		border-radius: var(--r-md);
+
+		.phrase-option label {
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		.category-icons-container label {
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--text-3);
+		}
+
+		.category-icons {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+			gap: 6px;
+			max-height: 132px;
+			padding: 8px;
+			background: color-mix(in srgb, var(--bg-deep) 40%, transparent);
+			border: 1px solid var(--line);
+			border-radius: var(--r-sm);
+
+			.category-icon-btn {
+				min-width: 0;
+				height: 38px;
+				font-size: 19px;
+				background: transparent;
+				border: 1px solid transparent;
+				border-radius: var(--r-sm);
+				box-shadow: none;
+
+				&:hover {
+					transform: none;
+					background: var(--accent-soft);
+					border-color: var(--accent-line);
+				}
+			}
+		}
+
+		.favorite-label {
+			padding: 10px 12px;
+			border-radius: var(--r-sm);
+			background: color-mix(in srgb, var(--warn) 8%, transparent);
+			border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+
+			span {
+				font-size: 0.9rem;
+				font-weight: 500;
+			}
+		}
+	}
+
+	.modal__content--validate {
+		flex: none;
+		width: auto;
+		margin: 12px 28px 24px;
+	}
+}
+
+// ---------------------------------------------------------------
+// Paramètres : cartes de thème avec aperçu
+// ---------------------------------------------------------------
+#app .settingsRooms__section .theme-selector-grid {
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 14px;
+}
+
+#app .theme-option {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+	padding: 10px;
+	min-height: 0;
+	background: color-mix(in srgb, var(--text) 3%, transparent);
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	box-shadow: none;
+	color: var(--text);
+	transition:
+		border-color 0.15s ease,
+		background 0.15s ease;
+
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	&:hover {
+		transform: none;
+		box-shadow: none;
+		border-color: var(--line-strong);
+		background: color-mix(in srgb, var(--text) 6%, transparent);
+	}
+
+	&.active {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
+		background: var(--accent-soft);
+	}
+
+	&.locked {
+		opacity: 1;
+		cursor: pointer;
+
+		.theme-preview {
+			filter: saturate(0.55) brightness(0.8);
+		}
+		.theme-label {
+			color: var(--text-2);
+		}
+	}
+
+	// Le check d'origine
+	.theme-check,
+	> svg {
+		display: none;
+	}
+}
+
+#app .theme-preview {
+	position: relative;
+	display: block;
+	height: 64px;
+	border-radius: var(--r-sm);
+	overflow: hidden;
+	background: var(--color-bg-primary);
+	border: 1px solid color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+
+	&__side {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 28%;
+		background: var(--color-bg-card);
+	}
+	&__title {
+		position: absolute;
+		left: 36%;
+		top: 12px;
+		width: 40%;
+		height: 7px;
+		border-radius: 4px;
+		background: var(--color-text-primary);
+		opacity: 0.85;
+	}
+	&__line {
+		position: absolute;
+		left: 36%;
+		top: 26px;
+		width: 52%;
+		height: 5px;
+		border-radius: 4px;
+		background: var(--color-text-secondary);
+		opacity: 0.5;
+	}
+	&__accent {
+		position: absolute;
+		left: 36%;
+		bottom: 11px;
+		width: 30%;
+		height: 12px;
+		border-radius: 4px;
+		background: var(--color-primary);
+	}
+}
+
+#app .theme-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 2px;
+
+	.theme-icon {
+		font-size: 1rem;
+		transform: none;
+	}
+	.theme-name {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: inherit;
+	}
+}
+
+#app .theme-option.active .theme-label::after {
+	content: "✓";
+	margin-left: auto;
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 0.7rem;
+	font-weight: 700;
+}
+
+#app .theme-lock {
+	position: absolute;
+	bottom: 12px;
+	right: 10px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: var(--text-2);
+	background: color-mix(in srgb, var(--text) 8%, transparent);
+	border: 1px solid var(--line);
+}
+
+// ---------------------------------------------------------------
+// Paramètres : zones de dépôt de sons
+// ---------------------------------------------------------------
+#app .settingsRooms__section--drop {
+	gap: 12px;
+	padding: 22px 16px;
+	border: 1.5px dashed var(--line-strong);
+	background: transparent;
+	transition:
+		border-color 0.15s ease,
+		background 0.15s ease;
+
+	&:hover,
+	&.dragover,
+	&.drag-over {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+}
+
+// ---------------------------------------------------------------
+// Contact : en-tête aligné à gauche, icône à côté du contenu
+// ---------------------------------------------------------------
+#app .contact__header {
+	text-align: left;
+}
+
+#app .contact__subtitle {
+	text-align: left;
+	margin-left: 0;
+	color: var(--text-2);
+}
+
+#app .contact__section,
+#app .contact__section--license {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	align-items: start;
+	gap: 20px;
+}
+
+#app .contact__section-icon {
+	width: 48px;
+	height: 48px;
+	margin: 0;
+	border-radius: var(--r-md);
+	background: var(--accent-soft);
+	color: var(--accent);
+	box-shadow: none;
+
+	svg {
+		stroke: currentColor;
+	}
+}
+
+#app .theme-option.locked .theme-label {
+	padding-right: 42px;
+
+	.theme-name {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+// Thème clair : les icônes SVG d'origine sont blanches, on les assombrit
+body[data-theme="light"] #app {
+	.modal__content--close img,
+	.modal__exit--close img,
+	.settingsRooms__section--drop img {
+		filter: invert(1) brightness(0.35);
+	}
+}
+
+// Confirmations destructives : l'action qui remet la partie à zéro est rouge
+#app #confirm_reset,
+#app #exit-modal_timer {
+	background: var(--danger);
+	color: #fff;
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--danger) 85%, #000);
+	}
+}
+
+#app .modal__confirm,
+#app .modal__exit {
+	p {
+		font-size: 1.05rem;
+		font-weight: 500;
+		padding-right: 36px;
+	}
+}
+
+// ---------------------------------------------------------------
+// Paramètres : taille de l'affichage
+// ---------------------------------------------------------------
+#app .zoom-settings__hint {
+	margin: 0 0 16px;
+	color: var(--text-2);
+	font-size: 0.92rem;
+	line-height: 1.5;
+	max-width: 70ch;
+}
+
+#app .zoom-settings__options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#app .zoom-settings__option {
+	min-width: 78px;
+	height: 48px;
+	padding: 0 14px;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--text);
+	font-family: var(--font-display);
+	font-size: var(--sample, 13px);
+	font-weight: 600;
+	box-shadow: none;
+	cursor: pointer;
+
+	&:hover {
+		background: color-mix(in srgb, var(--text) 6%, transparent);
+		transform: none;
+	}
+
+	&.is-active {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
+	}
+}
+
+// ---------------------------------------------------------------
+// Modifier la salle : bloc « Phrases de la salle »
+// ---------------------------------------------------------------
+#app .addTimer.updateTimer {
+	min-height: 0;
+	padding-bottom: 24px;
+}
+
+#app .phrases-manage {
+	width: 100%;
+	max-width: var(--page-max);
+	margin: 0 auto;
+	padding: 0 var(--page-pad-x) 64px;
+}
+
+#app .phrases-manage__header {
+	margin: 8px 0 16px;
+
+	h3 {
+		margin: 0 0 4px;
+		font-family: var(--font-display);
+		font-size: 1.35rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	p {
+		margin: 0;
+		color: var(--text-2);
+		font-size: 0.95rem;
+	}
+}
+
+#app .phrases-manage__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+	align-items: start;
+}
+
+@media (max-width: 1000px) {
+	#app .phrases-manage__grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+#app .phrase-card {
+	width: auto;
+	margin: 0;
+	padding: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	background: color-mix(in srgb, var(--surface) 82%, transparent);
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-1);
+
+	&:hover {
+		transform: none;
+		box-shadow: var(--shadow-1);
+	}
+
+	> div {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	label {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+}
+
+#app .phrase-card__title {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 650;
+	color: var(--text);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+
+	&::before {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+}
+
+#app .deleteRoom.phrase-card .phrase-card__title::before {
+	background: var(--danger);
+}
+
+#app .deleteRoom__select,
+#app .editPhrase__select {
+	height: 44px;
+	background-color: var(--surface-2, color-mix(in srgb, var(--text) 4%, transparent));
+	border: 1px solid var(--line-strong);
+	border-radius: var(--r-sm);
+	box-shadow: none;
+	color: var(--text);
+}
+
+// Supprimer : bouton rouge sobre
+#app .deleteRoom__validate {
+	align-self: flex-start;
+	height: 44px;
+	min-width: 0;
+	padding: 0 22px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: var(--danger);
+	color: #fff;
+	font-weight: 600;
+	box-shadow: none;
+	text-shadow: none;
+
+	&:hover {
+		background: color-mix(in srgb, var(--danger) 85%, #000);
+		box-shadow: none;
+		transform: none;
+	}
+}
+
+// Modifier : formulaire qui apparaît après le choix d'une phrase
+#app .editPhrase__form {
+	gap: 10px;
+	padding: 16px;
+	background: color-mix(in srgb, var(--text) 3%, transparent);
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+
+	> label {
+		margin: 0;
+	}
+}
+
+#app .editPhrase__input {
+	height: 44px;
+	border-radius: var(--r-sm);
+	box-shadow: none;
+
+	&:hover,
+	&:focus {
+		box-shadow: none;
+	}
+}
+
+#app .editPhrase__icons-container label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--text-3);
+}
+
+#app .editPhrase__icons {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+	gap: 6px;
+	max-height: 120px;
+	padding: 8px;
+	background: color-mix(in srgb, var(--bg-deep) 40%, transparent);
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+
+	.category-icon-btn {
+		min-width: 0;
+		height: 36px;
+		background: transparent;
+		border: 1px solid transparent;
+		box-shadow: none;
+
+		&:hover {
+			transform: none;
+			background: var(--accent-soft);
+			border-color: var(--accent-line);
+		}
+	}
+}
+
+#app .editPhrase__favorite-label {
+	padding: 10px 12px;
+	background: color-mix(in srgb, var(--warn) 8%, transparent);
+	border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+
+	span {
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+}
+
+#app .editPhrase__validate {
+	align-self: flex-start;
+	height: 44px;
+	padding: 0 22px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: var(--accent);
+	color: var(--on-accent);
+	font-weight: 600;
+	box-shadow: none;
+	text-shadow: none;
+
+	&:hover {
+		background: var(--accent-strong);
+		transform: none;
+		box-shadow: none;
+	}
+}
+
+// ---------------------------------------------------------------
+// Listes déroulantes : la liste native s'ouvre sur fond blanc si on ne
+// lui donne pas de couleur → texte blanc sur blanc dans les thèmes sombres
+// ---------------------------------------------------------------
+#app select option,
+#app select optgroup {
+	background-color: var(--color-bg-card);
+	color: var(--color-text-primary);
+}
+
+// ---------------------------------------------------------------
+// Paramètres : sauvegarde des données
+// ---------------------------------------------------------------
+#app .backup-section__hint {
+	margin: 0 0 16px;
+	max-width: 70ch;
+	color: var(--text-2);
+	font-size: 0.92rem;
+	line-height: 1.5;
+}
+
+#app .backup-section__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+#app .backup-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	height: 46px;
+	padding: 0 20px;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--text);
+	font-weight: 600;
+	font-size: 0.95rem;
+	box-shadow: none;
+	cursor: pointer;
+
+	.icon {
+		width: 18px;
+		height: 18px;
+	}
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--text) 6%, transparent);
+		transform: none;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: progress;
+	}
+
+	&--primary {
+		border-color: transparent;
+		background: var(--accent);
+		color: var(--on-accent);
+
+		&:hover:not(:disabled) {
+			background: var(--accent-strong);
+		}
+	}
+}
+
+#app .backup-section__note {
+	margin: 14px 0 0;
+	color: var(--text-3);
+	font-size: 0.84rem;
+	line-height: 1.5;
+}
+
+#app .backup-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	max-width: 560px;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--r-sm);
+	cursor: pointer;
+	transition: border-color 0.15s ease, background 0.15s ease;
+
+	input {
+		width: 18px;
+		height: 18px;
+		margin: 2px 0 0;
+		flex: none;
+		cursor: pointer;
+	}
+
+	&:has(input:checked) {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+
+	&.is-disabled {
+		opacity: 0.6;
+		cursor: default;
+
+		input {
+			cursor: default;
+		}
+	}
+}
+
+#app .backup-option__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+
+	strong {
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	small {
+		font-size: 0.84rem;
+		color: var(--text-2);
+	}
+}
+
+// ---------------------------------------------------------------
+// Mises à jour automatiques
+// ---------------------------------------------------------------
+#app .update-badge {
+	position: fixed;
+	left: 14px;
+	bottom: 94px;
+	z-index: 1030;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: calc(var(--sidebar-w) - 28px);
+	height: 34px;
+	padding: 0 12px;
+	border-radius: var(--r-sm);
+	border-width: 1px;
+	border-style: solid;
+	border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+	background: color-mix(in srgb, var(--ok) 16%, var(--surface));
+	color: var(--text);
+	font-family: var(--font-ui);
+	font-size: 0.82rem;
+	font-weight: 600;
+	cursor: pointer;
+
+	&::before {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--ok);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent);
+	}
+
+	&:hover {
+		background: color-mix(in srgb, var(--ok) 26%, var(--surface));
+	}
+
+	&.hidden {
+		display: none;
+	}
+}
+
+#app .update-settings {
+	&__row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px 24px;
+		flex-wrap: wrap;
+	}
+
+	&__info {
+		flex: 1 1 320px;
+		min-width: 0;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	&__version {
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	&__status {
+		margin-top: 4px !important;
+		color: var(--text-2);
+		line-height: 1.45;
+
+		&[data-status="downloaded"] {
+			color: var(--ok);
+			font-weight: 600;
+		}
+
+		&[data-status="error"] {
+			color: var(--warn);
+		}
+	}
+
+	&__checked {
+		margin-top: 4px !important;
+		font-size: 0.8rem;
+		color: var(--text-3);
+	}
+
+	&__progress {
+		max-width: 360px;
+		height: 6px;
+		margin-top: 10px;
+		border-radius: 999px;
+		background: var(--line);
+		overflow: hidden;
+
+		&.hidden {
+			display: none;
+		}
+	}
+
+	&__bar {
+		height: 100%;
+		width: 0;
+		border-radius: inherit;
+		background: var(--accent);
+		transition: width 0.3s ease;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		.hidden {
+			display: none;
+		}
+	}
+
+	&__auto {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		margin: 18px 0 0;
+		cursor: pointer;
+		color: var(--text);
+
+		input[type="checkbox"] {
+			flex: none;
+			width: 16px;
+			height: 16px;
+			margin: 3px 0 0;
+			accent-color: var(--accent);
+		}
+
+		> span {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+
+		small {
+			font-size: 0.8rem;
+			color: var(--text-3);
+		}
+	}
+}

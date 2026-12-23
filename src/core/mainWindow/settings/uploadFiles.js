@@ -1,96 +1,94 @@
-const { ipcRenderer } = require("electron");
-const fs = require("fs");
-const path = require("path");
+const { ipcRenderer } = window.electron;
+import { hideLoadingIndicator, showLoadingIndicator } from "../../utils.js";
 import addRoomObj from "../rooms/addRooms.js";
 import updateRoomObj from "../rooms/updateRoom.js";
-import deleteSongFileObj from "./deleteSongFile.js";
-import { showLoadingIndicator, hideLoadingIndicator } from "../../utils.js";
 import { notification } from "../UI/notification.js";
+import deleteSongFileObj from "./deleteSongFile.js";
+import { tr as _t } from "../../translate.js";
 
 const btnAddFileEndTimer = document.querySelector("#btn-add_file-endtimer");
 const btnAddFileNotification = document.querySelector(
-    "#btn-add_file-notification"
+	"#btn-add_file-notification",
 );
 const btnAddFileAmbient = document.querySelector("#btn-add_file-ambient");
 
 const uploadFilesObj = {
-    MAX_FILE_SIZE: 524288000, // 500 Mo (en octets)
+	MAX_FILE_SIZE: 524288000, // 500 Mo (en octets)
 
-    init() {
-        btnAddFileEndTimer.addEventListener("click", () =>
-            this.loadFiles("end_timer")
-        );
-        btnAddFileNotification.addEventListener("click", () =>
-            this.loadFiles("notification")
-        );
-        btnAddFileAmbient.addEventListener("click", () =>
-            this.loadFiles("ambient")
-        );
-    },
+	init() {
+		btnAddFileEndTimer.addEventListener("click", () =>
+			this.loadFiles("end_timer"),
+		);
+		btnAddFileNotification.addEventListener("click", () =>
+			this.loadFiles("notification"),
+		);
+		btnAddFileAmbient.addEventListener("click", () =>
+			this.loadFiles("ambient"),
+		);
+	},
 
-    async loadFiles(pathName) {
-        const files = await ipcRenderer.invoke("open-file-dialog");
+	async loadFiles(pathName) {
+		const files = await ipcRenderer.invoke("open-file-dialog");
 
-        if (files) this.uploadFiles(files, pathName);
-    },
+		if (files) this.uploadFiles(files, pathName);
+	},
 
-    handleFolder(file, pathName) {
-        const fileName = file.name; // Obtenir le nom de fichier
-        const fileContent = fs.readFileSync(file.path, "binary"); // Lire le contenu du fichier
+	async handleFolder(file, pathName) {
+		// Le fichier est copié par le processus principal directement dans le
+		// dossier utilisateur (jamais dans le dossier d'installation de l'app).
+		const result = await ipcRenderer.invoke("save-sound-file", {
+			// Fichier choisi dans la boîte de dialogue (path) ou glissé-déposé (File)
+			sourcePath: file.path || window.electron.files.getPath(file),
+			category: pathName,
+			fileName: file.name,
+		});
 
-        const destinationPath = path.join(
-            __dirname,
-            `../../../public/sounds/${pathName}`,
-            fileName
-        );
+		if (!result.success) {
+			return notification(
+				_t("msg.fileExists", "Le fichier {name} est déjà présent.", { name: file.name }),
+				"error",
+			);
+		}
 
-        if (fs.existsSync(destinationPath)) {
-            // Affiche une notification d'erreur
-            return notification(
-                `Le fichier ${fileName} est déja présent.`,
-                "error"
-            );
-        }
+		// Ajout de "false" pour reload les endroits ou il y a besoin d'ajouter le nouveau fichier
+		addRoomObj.isOptionCreatedInAddRoom = false;
+		updateRoomObj.isOptionCreatedInUpdateRoom = false;
 
-        // Écrie le contenu du fichier dans le fichier destination
-        fs.writeFileSync(destinationPath, fileContent, "binary");
+		notification(_t("msg.fileAdded", "Le fichier {name} a été ajouté.", { name: file.name }), "success");
+	},
 
-        // Ajout de "false" pour reload les endroits ou il y a besoin d'ajouter le nouveau fichier
-        addRoomObj.isOptionCreatedInAddRoom = false;
-        updateRoomObj.isOptionCreatedInUpdateRoom = false;
+	async uploadFiles(files, pathName) {
+		// Affiche l'élément de chargement si un fichier est déposé
+		if (files.length > 0) {
+			showLoadingIndicator();
+		}
 
-        notification(`Le fichier ${fileName} à été ajouté.`, "success");
-    },
+		for (const file of Array.from(files)) {
+			if (file.size === 0) {
+				notification(
+					_t("msg.genericError", "Une erreur est survenue, veuillez réessayer."),
+					"error",
+				);
+				continue;
+			}
+			if (file.type !== "audio/mpeg") {
+				notification(_t("msg.notAudio", "Le fichier n'est pas un fichier audio."), "error");
+				continue;
+			}
+			if (file.size > this.MAX_FILE_SIZE) {
+				notification(_t("msg.fileTooBig", "Le fichier est trop volumineux."), "error");
+				continue;
+			}
 
-    uploadFiles(files, pathName) {
-        // Affiche l'élément de chargement si un fichier est déposé
-        if (files.length > 0) {
-            showLoadingIndicator();
-        }
+			await this.handleFolder(file, pathName);
+			deleteSongFileObj.loadSong();
+		}
 
-        Array.from(files).forEach((file) => {
-            if (file.size === 0)
-                return notification(
-                    "Une erreur est survenue, veuillez réésayer.",
-                    "error"
-                );
-            if (file.type !== "audio/mpeg")
-                return notification(
-                    "Le fichier n'est pas de type audio.",
-                    "error"
-                );
-            if (file.size > this.MAX_FILE_SIZE)
-                return notification("Le fichier est trop volumineux.", "error");
-
-            this.handleFolder(file, pathName);
-            deleteSongFileObj.loadSong();
-        });
-
-        // Masque le chargement une fois le traitement terminé
-        setTimeout(() => {
-            hideLoadingIndicator();
-        }, 300);
-    },
+		// Masque le chargement une fois le traitement terminé
+		setTimeout(() => {
+			hideLoadingIndicator();
+		}, 300);
+	},
 };
 
 export default uploadFilesObj;

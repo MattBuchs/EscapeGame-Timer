@@ -1,5 +1,6 @@
 import roomsObj from "../rooms/rooms.js";
 import { dataloaded, writeFile } from "../../utils.js";
+import { tr as _t } from "../../translate.js";
 
 const phrasesInput = document.querySelector("#phrases-select");
 const phrasesDropdown = document.querySelector("#phrases-dropdown");
@@ -62,7 +63,8 @@ const phrasesAutocompleteObj = {
 
         const defaultOption = document.createElement("option");
         defaultOption.value = "all";
-        defaultOption.textContent = "📋 Toutes les catégories";
+        defaultOption.textContent = _t("room.allCategories", "📋 Toutes les catégories");
+        defaultOption.setAttribute("data-i18n", "room.allCategories");
         categoryFilter.appendChild(defaultOption);
 
         // Récupérer toutes les catégories uniques
@@ -183,8 +185,8 @@ const phrasesAutocompleteObj = {
             const noResultDiv = document.createElement("div");
             noResultDiv.className = "phrase-item no-results";
             noResultDiv.textContent = searchValue
-                ? "Aucune phrase trouvée"
-                : "Aucune phrase enregistrée";
+                ? _t("msg.noPhraseFound", "Aucune phrase trouvée")
+                : _t("msg.noPhraseSaved", "Aucune phrase enregistrée");
             phrasesDropdown.appendChild(noResultDiv);
         } else {
             // Grouper par catégorie

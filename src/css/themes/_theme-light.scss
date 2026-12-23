@@ -68,36 +68,7 @@
 
     // ===== STYLES SPÉCIFIQUES LIGHT =====
 
-    // Navbar - Background bleu et icône/texte en blanc pour l'élément actif
-    .header__nav button.active,
-    .header__nav .tabs.active,
-    .header__nav .header__nav--ul2.active {
-        background: linear-gradient(
-            135deg,
-            #3b82f6 0%,
-            #8b5cf6 100%
-        ) !important;
-    }
-
-    // Icône en blanc
-    .header__nav button.active .header__nav--svg,
-    .header__nav button.active .header__nav--svg path,
-    .header__nav button.active .header__nav--svg polygon,
-    .header__nav .tabs.active .header__nav--svg,
-    .header__nav .tabs.active .header__nav--svg path,
-    .header__nav .tabs.active .header__nav--svg polygon,
-    .header__nav .header__nav--ul2.active .header__nav--svg,
-    .header__nav .header__nav--ul2.active .header__nav--svg path,
-    .header__nav .header__nav--ul2.active .header__nav--svg polygon {
-        fill: #ffffff !important;
-    }
-
-    // Texte en blanc
-    .header__nav button.active span,
-    .header__nav .tabs.active span,
-    .header__nav .header__nav--ul2.active span {
-        color: #ffffff !important;
-    }
+    // (La navigation est stylée par le design system v2 : plus de surcharge ici)
 
     // Boutons avec gradient - texte blanc
     button {
